@@ -106,7 +106,7 @@ export function CheckoutForm() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:col-span-2">
+      <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <h1 className="text-2xl font-bold text-gray-900">Finalizar compra</h1>
 
         <div className="rounded-lg border border-brand-200 bg-brand-50 p-4">
@@ -178,7 +178,7 @@ export function CheckoutForm() {
         <button
           type="submit"
           disabled={submitting || codeState.status !== "valid"}
-          className="rounded-lg bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:bg-gray-300"
+          className="w-full rounded-lg bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:bg-gray-300"
         >
           {submitting ? "Procesando..." : "Confirmar pedido"}
         </button>
@@ -189,15 +189,15 @@ export function CheckoutForm() {
         )}
       </form>
 
-      <div className="h-fit rounded-xl border border-gray-200 bg-white p-5">
+      <div className="h-fit min-w-0 rounded-xl border border-gray-200 bg-white p-5">
         <h2 className="mb-4 text-lg font-bold text-gray-900">Resumen del pedido</h2>
         <ul className="mb-3 flex flex-col gap-2 text-sm">
           {items.map((i) => (
-            <li key={i.productId} className="flex justify-between text-gray-700">
-              <span>
+            <li key={i.productId} className="flex justify-between gap-3 text-gray-700">
+              <span className="min-w-0 truncate">
                 {i.quantity}x {i.name}
               </span>
-              <span>{formatPrice(i.price * i.quantity)}</span>
+              <span className="flex-shrink-0">{formatPrice(i.price * i.quantity)}</span>
             </li>
           ))}
         </ul>

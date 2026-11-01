@@ -8,32 +8,43 @@ export function Navbar({ storeName }: { storeName: string }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-brand-100 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link
           href="/"
-          className="font-display text-2xl font-bold italic tracking-wide text-brand-700 sm:text-4xl"
+          className="min-w-0 truncate font-display text-xl font-bold italic tracking-wide text-brand-700 sm:text-2xl md:text-4xl"
         >
           {storeName}
         </Link>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-gray-700">
-          <Link href="/" className="hover:text-brand-600">
-            Catálogo
-          </Link>
-          <Link href="/revendedora" className="hover:text-brand-600">
+        <nav className="flex flex-shrink-0 items-center gap-3 text-sm font-medium text-gray-700">
+          <Link href="/revendedora" className="hidden hover:text-brand-600 sm:inline">
             Quiero ser revendedora
           </Link>
-          <Link href="/carrito" className="relative flex items-center gap-1 hover:text-brand-600">
-            <span>Carrito</span>
+          <Link
+            href="/carrito"
+            aria-label="Carrito"
+            className="relative flex items-center rounded-full p-2 hover:bg-brand-50 hover:text-brand-600"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 3h1.5l1.5 12.5A2 2 0 0 0 8 17.5h9.5a2 2 0 0 0 2-1.7L21 7H6"
+              />
+              <circle cx="9" cy="21" r="1.5" fill="currentColor" stroke="none" />
+              <circle cx="17" cy="21" r="1.5" fill="currentColor" stroke="none" />
+            </svg>
             {totalCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white">
                 {totalCount}
               </span>
             )}
           </Link>
-          <Link href="/admin" className="text-gray-400 hover:text-brand-600">
-            Admin
-          </Link>
         </nav>
+      </div>
+      <div className="border-t border-brand-50 px-4 py-1.5 text-center sm:hidden">
+        <Link href="/revendedora" className="text-xs font-medium text-brand-600 hover:underline">
+          ¿Querés ser revendedora? Sumate acá
+        </Link>
       </div>
     </header>
   );

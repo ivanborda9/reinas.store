@@ -52,28 +52,28 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
         <span className="text-xs uppercase tracking-wide text-brand-500">{product.category}</span>
-        <Link href={`/producto/${product.id}`} className="line-clamp-2 font-medium text-gray-900 hover:text-brand-700">
+        <Link href={`/producto/${product.id}`} className="line-clamp-2 text-sm font-medium text-gray-900 hover:text-brand-700 sm:text-base">
           {product.name}
         </Link>
-        <span className="mt-1 text-lg font-bold text-gray-900">{formatPrice(product.price)}</span>
+        <span className="mt-1 text-base font-bold text-gray-900 sm:text-lg">{formatPrice(product.price)}</span>
         {product.hasVariants ? (
           <Link
             href={`/producto/${product.id}`}
-            className={`mt-2 rounded-lg px-3 py-2 text-center text-sm font-semibold text-white transition ${
+            className={`mt-2 rounded-lg px-2 py-2 text-center text-sm font-semibold text-white transition ${
               outOfStock ? "pointer-events-none bg-gray-300" : "bg-brand-600 hover:bg-brand-700"
             }`}
           >
-            {outOfStock ? "Sin stock" : "Elegir color / talle"}
+            {outOfStock ? "Sin stock" : "Elegir opciones"}
           </Link>
         ) : (
           <button
             onClick={handleAdd}
             disabled={outOfStock}
-            className="mt-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="mt-2 rounded-lg bg-brand-600 px-2 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {outOfStock ? "Sin stock" : added ? "¡Agregado!" : "Agregar al carrito"}
+            {outOfStock ? "Sin stock" : added ? "¡Agregado!" : "Agregar"}
           </button>
         )}
       </div>

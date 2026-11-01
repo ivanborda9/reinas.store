@@ -90,7 +90,7 @@ export function ProductDetailActions({
               setSelectedSize("");
               setQty(1);
             }}
-            className="w-full max-w-xs rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:max-w-xs"
           >
             <option value="" disabled>
               Elegí un color
@@ -122,7 +122,7 @@ export function ProductDetailActions({
               setSelectedSize(e.target.value);
               setQty(1);
             }}
-            className="w-full max-w-xs rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-100 disabled:text-gray-400"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2.5 disabled:bg-gray-100 disabled:text-gray-400 sm:max-w-xs"
           >
             <option value="" disabled>
               {hasColors && !selectedColor ? "Elegí primero un color" : "Elegí un talle"}
@@ -142,7 +142,7 @@ export function ProductDetailActions({
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="qty" className="text-sm font-medium text-gray-700">
           Cantidad
         </label>
@@ -154,15 +154,15 @@ export function ProductDetailActions({
           value={qty}
           onChange={(e) => setQty(Math.max(1, Math.min(availableStock, Number(e.target.value) || 1)))}
           disabled={outOfStock}
-          className="w-20 rounded-lg border border-gray-300 px-3 py-2"
+          className="w-20 rounded-lg border border-gray-300 px-3 py-2.5"
         />
         <span className="text-sm text-gray-500">{availableStock} disponibles</span>
       </div>
-      <div className="flex gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <button
           disabled={outOfStock}
           onClick={() => addItem(buildCartItem(), qty)}
-          className="rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+          className="rounded-lg bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-300 sm:flex-1 sm:py-2.5"
         >
           {outOfStock ? "Sin stock" : "Agregar al carrito"}
         </button>
@@ -172,7 +172,7 @@ export function ProductDetailActions({
             addItem(buildCartItem(), qty);
             router.push("/carrito");
           }}
-          className="rounded-lg border border-brand-600 px-5 py-2.5 font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400"
+          className="rounded-lg border border-brand-600 px-5 py-3 font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 sm:flex-1 sm:py-2.5"
         >
           Comprar ahora
         </button>
