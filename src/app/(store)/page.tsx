@@ -31,6 +31,12 @@ export default async function HomePage({
 
   const categories = categoriesRaw.map((c) => c.category).sort();
 
+  const isCombo = (category: string) => category.toLowerCase().includes("combo");
+  const comboProducts = products.filter((p) => isCombo(p.category));
+  // En "Todas" los combos ya se destacan arriba, así que no se repiten abajo.
+  // Si se filtra explícitamente por la categoría Combos, se ven normal en la grilla.
+  const gridProducts = categoria ? products : products.filter((p) => !isCombo(p.category));
+
   return (
     <div>
       {banners.length > 0 ? (
@@ -46,6 +52,38 @@ export default async function HomePage({
         >
           <h1 className="text-3xl font-bold sm:text-4xl">{settings.bannerTitle}</h1>
           <p className="mt-2 max-w-xl text-brand-50">{settings.bannerSubtitle}</p>
+        </section>
+      )}
+
+      {comboProducts.length > 0 && !categoria && (
+        <section className="mb-8">
+          <div className="mb-3 flex items-center gap-3 rounded-xl bg-gradient-to-r from-amber-500 to-pink-600 px-4 py-3 text-white shadow-sm">
+            <span className="text-2xl">🔥</span>
+            <div>
+              <p className="text-lg font-extrabold leading-tight">Combo semanal</p>
+              <p className="text-sm font-medium text-white/90">¡Súper descuento esta semana!</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {comboProducts.map((p) => (
+              <div key={p.id} className="relative">
+                <span className="absolute left-2 top-2 z-10 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+                  Combo
+                </span>
+                <ProductCard
+                  product={{
+                    id: p.id,
+                    name: p.name,
+                    price: p.price,
+                    imageUrl: p.imageUrl,
+                    category: p.category,
+                    stock: totalStock(p),
+                    hasVariants: p.variants.length > 0,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
@@ -75,11 +113,11 @@ export default async function HomePage({
         ))}
       </div>
 
-      {products.length === 0 ? (
+      {gridProducts.length === 0 && (categoria || comboProducts.length === 0) ? (
         <p className="py-16 text-center text-gray-500">No hay productos en esta categoría todavía.</p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((p) => (
+          {gridProducts.map((p) => (
             <ProductCard
               key={p.id}
               product={{
