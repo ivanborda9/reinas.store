@@ -31,7 +31,7 @@ export function PrelaunchLanding({
           </h1>
         </div>
         <p className="mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">
-          Ropa para vos
+          Emprendé y crecé
         </p>
 
         <h2 className="mx-auto mt-6 max-w-sm text-2xl font-bold text-gray-900 sm:max-w-xl sm:text-3xl">
