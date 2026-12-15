@@ -11,8 +11,8 @@ export function PrelaunchLanding({
   error?: string;
 }) {
   return (
-    <div className="-mx-4 -mt-6 sm:mx-0 sm:mt-0">
-      <div className="relative aspect-[3/4] w-full overflow-hidden sm:aspect-[16/9] sm:rounded-2xl">
+    <div className="-mx-4 -mb-6 -mt-6 bg-brand-50 sm:mx-0 sm:mt-0 sm:rounded-2xl">
+      <div className="relative aspect-[3/4] w-full overflow-hidden sm:aspect-[16/9] sm:rounded-t-2xl">
         <Image
           src="/branding/mohana-hero.png"
           alt={storeName}
@@ -95,7 +95,7 @@ export function PrelaunchLanding({
                     name="phone"
                     required
                     type="tel"
-                    placeholder="Ej: 2281 400000"
+                    placeholder="Ej: 249 15-444444"
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5"
                   />
                 </div>
@@ -104,7 +104,7 @@ export function PrelaunchLanding({
                   <input
                     name="city"
                     required
-                    placeholder="Ej: Azul, Buenos Aires"
+                    placeholder="Ej: Tandil, Buenos Aires"
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5"
                   />
                 </div>

@@ -8,7 +8,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
   return (
     <CartProvider>
-      <Navbar storeName={settings.storeName} />
+      <Navbar storeName={settings.storeName} prelaunchMode={settings.prelaunchMode} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
       <Footer storeName={settings.storeName} />
     </CartProvider>
