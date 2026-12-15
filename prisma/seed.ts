@@ -634,6 +634,14 @@ async function main() {
     create: { id: "singleton" },
   });
 
+  // Actualiza el color de marca al tono vino/rosa refinado de Mohana, pero solo
+  // si todavía tiene el valor por defecto sin tocar: así no pisa un color que
+  // el negocio haya elegido a mano desde /admin/configuracion.
+  await prisma.siteSettings.updateMany({
+    where: { id: "singleton", primaryColor: "#db2777" },
+    data: { primaryColor: "#9D174D" },
+  });
+
   if (yaInicializada) {
     console.log(
       "La base ya estaba inicializada: se omite la carga de catálogo, categorías y revendedoras de ejemplo para no pisar los cambios hechos desde el admin."
