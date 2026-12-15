@@ -72,6 +72,7 @@ model SiteSettings {
   id                  String   @id @default("singleton")
   storeName           String   @default("Mi Catálogo")
   primaryColor        String   @default("#db2777")
+  prelaunchMode       Boolean  @default(true)
   bannerTitle         String   @default("Moda para vos y para revender")
   bannerSubtitle      String   @default("Elegí tus prendas favoritas. ¿Sos revendedora? Ingresá tu código en el checkout y obtené tu descuento.")
   bannerImageUrl      String?

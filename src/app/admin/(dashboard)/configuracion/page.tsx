@@ -25,6 +25,28 @@ export default async function ConfiguracionPage({
       )}
 
       <form action={saveSiteSettings} className="flex max-w-xl flex-col gap-5">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="prelaunchMode"
+              defaultChecked={settings.prelaunchMode}
+              className="mt-1 h-4 w-4 flex-shrink-0 rounded border-gray-300"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-amber-900">
+                Modo preinscripción (antes del lanzamiento)
+              </span>
+              <span className="mt-0.5 block text-xs text-amber-700">
+                Mientras esté activo, la página principal muestra la presentación + el formulario
+                para que se anoten las interesadas en revender, en vez del catálogo de productos.
+                Las preinscriptas quedan listadas en Revendedoras. Desactivalo cuando lances la
+                tienda.
+              </span>
+            </span>
+          </label>
+        </div>
+
         <div>
           <label className="mb-1 block text-sm font-medium text-gray-700">Nombre de la tienda</label>
           <input

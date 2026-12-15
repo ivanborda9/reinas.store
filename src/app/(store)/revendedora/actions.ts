@@ -21,6 +21,34 @@ function setResellerCookie(token: string) {
   });
 }
 
+export async function preRegisterInterest(formData: FormData) {
+  const name = String(formData.get("name") || "").trim();
+  const phone = String(formData.get("phone") || "").trim();
+  const city = String(formData.get("city") || "").trim();
+
+  if (!name || !phone || !city) {
+    redirect(
+      "/?preinscripcionError=" +
+        encodeURIComponent("Completá tu nombre, WhatsApp y localidad.")
+    );
+  }
+
+  const code = await generateUniqueResellerCode(name);
+
+  await prisma.reseller.create({
+    data: {
+      name,
+      phone,
+      city,
+      code,
+      discountPercent: 0,
+      active: false,
+    },
+  });
+
+  redirect("/?preinscripcion=1");
+}
+
 export async function registerReseller(formData: FormData) {
   const name = String(formData.get("name") || "").trim();
   const email = String(formData.get("email") || "")

@@ -9,6 +9,7 @@ export async function saveSiteSettings(formData: FormData) {
   const storeName = String(formData.get("storeName") || "").trim() || "Mi Catálogo";
   const primaryColorRaw = String(formData.get("primaryColor") || "").trim();
   const primaryColor = isValidHexColor(primaryColorRaw) ? primaryColorRaw : "#db2777";
+  const prelaunchMode = formData.get("prelaunchMode") === "on";
   const bannerTitle = String(formData.get("bannerTitle") || "").trim();
   const bannerSubtitle = String(formData.get("bannerSubtitle") || "").trim();
   const bannerImageUrl = String(formData.get("bannerImageUrl") || "").trim() || null;
@@ -23,6 +24,7 @@ export async function saveSiteSettings(formData: FormData) {
   await updateSiteSettings({
     storeName,
     primaryColor,
+    prelaunchMode,
     bannerTitle,
     bannerSubtitle,
     bannerImageUrl,

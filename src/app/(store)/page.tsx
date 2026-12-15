@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/ProductCard";
 import { BannerCarousel } from "@/components/BannerCarousel";
+import { PrelaunchLanding } from "@/components/PrelaunchLanding";
 import { getSiteSettings } from "@/lib/settings";
 import { totalStock } from "@/lib/stock";
 
@@ -10,9 +11,20 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { categoria?: string };
+  searchParams: { categoria?: string; preinscripcion?: string; preinscripcionError?: string };
 }) {
   const categoria = searchParams.categoria;
+
+  const settingsOnly = await getSiteSettings();
+  if (settingsOnly.prelaunchMode) {
+    return (
+      <PrelaunchLanding
+        storeName={settingsOnly.storeName}
+        submitted={searchParams.preinscripcion === "1"}
+        error={searchParams.preinscripcionError}
+      />
+    );
+  }
 
   const [products, categoriesRaw, settings, banners] = await Promise.all([
     prisma.product.findMany({

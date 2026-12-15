@@ -79,6 +79,7 @@ export default async function AdminResellersPage({
           <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>
               <th className="px-4 py-3">Nombre</th>
+              <th className="px-4 py-3">WhatsApp</th>
               <th className="px-4 py-3">Localidad</th>
               <th className="px-4 py-3">Código</th>
               <th className="px-4 py-3">Ventas</th>
@@ -96,6 +97,7 @@ export default async function AdminResellersPage({
                     {r.name}
                   </Link>
                 </td>
+                <td className="px-4 py-3 text-gray-600">{r.phone || "—"}</td>
                 <td className="px-4 py-3 text-gray-600">{r.city || "—"}</td>
                 <td className="px-4 py-3 font-mono text-brand-700">{r.code}</td>
                 <td className="px-4 py-3">{stats.salesCount}</td>

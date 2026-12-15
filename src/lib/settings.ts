@@ -24,6 +24,7 @@ export const getSiteSettings = cache(async () => {
 export async function updateSiteSettings(data: {
   storeName: string;
   primaryColor: string;
+  prelaunchMode: boolean;
   bannerTitle: string;
   bannerSubtitle: string;
   bannerImageUrl: string | null;
