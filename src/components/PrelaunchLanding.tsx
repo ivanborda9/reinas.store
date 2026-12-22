@@ -35,10 +35,10 @@ export function PrelaunchLanding({
         </p>
         <Flourish />
 
-        <h2 className="mx-auto mt-7 max-w-sm font-display text-2xl font-bold italic text-gray-900 sm:max-w-xl sm:text-3xl">
+        <h2 className="mx-auto mt-7 max-w-sm font-display text-2xl font-bold italic text-brand-900 sm:max-w-xl sm:text-3xl">
           ¡Ganá dinero extra desde tu casa!
         </h2>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-gray-500 sm:max-w-xl sm:text-base">
+        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-brand-900/60 sm:max-w-xl sm:text-base">
           Vas a poder comprar ropa a precio mayorista con tu propio código y revenderla al precio
           que vos quieras. La diferencia es tu ganancia. Todavía estamos armando el catálogo:
           dejanos tus datos y te avisamos apenas abrimos.
@@ -64,14 +64,14 @@ export function PrelaunchLanding({
             <div className="py-4 text-center">
               <p className="text-3xl">🎉</p>
               <h3 className="mt-2 font-display text-lg font-bold italic text-brand-900">¡Listo, ya quedaste anotada!</h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-brand-900/60">
                 Te vamos a contactar por WhatsApp apenas abramos el catálogo.
               </p>
             </div>
           ) : (
             <>
               <h3 className="font-display text-xl font-bold italic text-brand-900">Quiero anotarme</h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-brand-900/60">
                 Dejanos tus datos, no hace falta ninguna inversión.
               </p>
 
@@ -81,32 +81,32 @@ export function PrelaunchLanding({
 
               <form action={preRegisterInterest} className="mt-4 flex flex-col gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1 block text-sm font-medium text-brand-900/70">
                     Nombre y apellido
                   </label>
                   <input
                     name="name"
                     required
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2.5 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+                    className="w-full rounded-lg border border-brand-100 bg-brand-50/40 px-3 py-2.5 text-brand-900 placeholder:text-brand-900/30 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">WhatsApp</label>
+                  <label className="mb-1 block text-sm font-medium text-brand-900/70">WhatsApp</label>
                   <input
                     name="phone"
                     required
                     type="tel"
                     placeholder="Ej: 249 15-444444"
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2.5 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+                    className="w-full rounded-lg border border-brand-100 bg-brand-50/40 px-3 py-2.5 text-brand-900 placeholder:text-brand-900/30 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">Localidad</label>
+                  <label className="mb-1 block text-sm font-medium text-brand-900/70">Localidad</label>
                   <input
                     name="city"
                     required
                     placeholder="Ej: Tandil, Buenos Aires"
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2.5 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+                    className="w-full rounded-lg border border-brand-100 bg-brand-50/40 px-3 py-2.5 text-brand-900 placeholder:text-brand-900/30 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                   />
                 </div>
                 <button
