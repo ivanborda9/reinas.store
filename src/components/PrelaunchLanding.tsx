@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { preRegisterInterest } from "@/app/(store)/revendedora/actions";
-
+import LeadTracker from "./LeadTracker";
 export function PrelaunchLanding({
   storeName,
   submitted,
@@ -62,6 +62,7 @@ export function PrelaunchLanding({
         <div className="mx-auto max-w-sm rounded-2xl border border-brand-100 bg-white p-6 shadow-[0_2px_20px_-4px_rgba(157,23,77,0.15)] sm:max-w-md">
           {submitted ? (
             <div className="py-4 text-center">
+              <LeadTracker />
               <p className="text-3xl">🎉</p>
               <h3 className="mt-2 font-display text-lg font-bold italic text-brand-900">¡Listo, ya quedaste anotada!</h3>
               <p className="mt-1 text-sm text-brand-900/60">
