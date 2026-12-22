@@ -1,29 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export default function LeadTracker() {
+  const sent = useRef(false);
+
   useEffect(() => {
-    const url = new URL(window.location.href);
-
-    if (url.searchParams.get("preinscripcion") !== "1") {
-      return;
-    }
-
     const timer = window.setInterval(() => {
+      if (sent.current) return;
+
       const pixel = (window as Window & {
         fbq?: (...args: unknown[]) => void;
       }).fbq;
 
       if (typeof pixel !== "function") return;
 
+      sent.current = true;
       pixel("track", "Lead");
-
-      url.searchParams.delete("preinscripcion");
-      window.history.replaceState(
-        window.history.state, "", url.toString()
-      );
-
       window.clearInterval(timer);
     }, 250);
 
