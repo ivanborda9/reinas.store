@@ -22,3 +22,9 @@ body {
   color: #1f1f1f;
   background: #fffaf9;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#preinscripcion) {
+    scroll-behavior: smooth;
+  }
+}

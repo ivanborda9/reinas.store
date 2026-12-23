@@ -12,6 +12,9 @@ export function PrelaunchLanding({
 }) {
   return (
     <div className="-mx-4 -mb-6 -mt-6 bg-brand-50 sm:mx-0 sm:mt-0 sm:rounded-2xl">
+      {/* La flecha queda pegada abajo de la pantalla mientras se recorre este bloque
+          y se detiene sola justo antes del formulario. */}
+      <div>
       <div className="relative aspect-[3/4] w-full overflow-hidden sm:aspect-[16/9] sm:rounded-t-2xl">
         <Image
           src="/branding/mohana-hero.png"
@@ -38,7 +41,7 @@ export function PrelaunchLanding({
         <h2 className="mx-auto mt-7 max-w-sm font-display text-2xl font-bold italic text-brand-900 sm:max-w-xl sm:text-3xl">
           ¡Ganá dinero extra desde tu casa!
         </h2>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-brand-900/60 sm:max-w-xl sm:text-base">
+        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-brand-900/75 sm:max-w-xl sm:text-base">
           Vas a poder comprar ropa a precio mayorista con tu propio código y revenderla al precio
           que vos quieras. La diferencia es tu ganancia. Todavía estamos armando el catálogo:
           dejanos tus datos y te avisamos apenas abrimos.
@@ -58,21 +61,24 @@ export function PrelaunchLanding({
         </a>
       </div>
 
-      <div id="preinscripcion" className="scroll-mt-20 px-4 pb-10 sm:px-0">
-        <div className="mx-auto max-w-sm rounded-2xl border border-brand-100 bg-white p-6 shadow-[0_2px_20px_-4px_rgba(157,23,77,0.15)] sm:max-w-md">
+      {!submitted && <ScrollToFormArrow />}
+      </div>
+
+      <div id="preinscripcion" className="scroll-mt-20 px-4 pb-10 pt-6 sm:px-0">
+        <div className="mx-auto max-w-sm rounded-3xl border border-brand-100 bg-gradient-to-b from-white to-[#f6effa] p-6 shadow-[0_8px_30px_-8px_rgba(169,74,107,0.28)] sm:max-w-md">
           {submitted ? (
             <div className="py-4 text-center">
               <LeadTracker />
               <p className="text-3xl">🎉</p>
               <h3 className="mt-2 font-display text-lg font-bold italic text-brand-900">¡Listo, ya quedaste anotada!</h3>
-              <p className="mt-1 text-sm text-brand-900/60">
+              <p className="mt-1 text-sm text-brand-900/75">
                 Te vamos a contactar por WhatsApp apenas abramos el catálogo.
               </p>
             </div>
           ) : (
             <>
               <h3 className="font-display text-xl font-bold italic text-brand-900">Quiero anotarme</h3>
-              <p className="mt-1 text-sm text-brand-900/60">
+              <p className="mt-1 text-sm text-brand-900/75">
                 Dejanos tus datos, no hace falta ninguna inversión.
               </p>
 
@@ -82,32 +88,32 @@ export function PrelaunchLanding({
 
               <form action={preRegisterInterest} className="mt-4 flex flex-col gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-brand-900/70">
+                  <label className="mb-1 block text-sm font-medium text-brand-900/80">
                     Nombre y apellido
                   </label>
                   <input
                     name="name"
                     required
-                    className="w-full rounded-lg border border-brand-100 bg-brand-50/40 px-3 py-2.5 text-brand-900 placeholder:text-brand-900/30 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+                    className="w-full rounded-xl border border-brand-400/60 bg-white px-3 py-2.5 text-brand-900 placeholder:text-brand-900/50 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-brand-900/70">WhatsApp</label>
+                  <label className="mb-1 block text-sm font-medium text-brand-900/80">WhatsApp</label>
                   <input
                     name="phone"
                     required
                     type="tel"
                     placeholder="Ej: 249 15-444444"
-                    className="w-full rounded-lg border border-brand-100 bg-brand-50/40 px-3 py-2.5 text-brand-900 placeholder:text-brand-900/30 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+                    className="w-full rounded-xl border border-brand-400/60 bg-white px-3 py-2.5 text-brand-900 placeholder:text-brand-900/50 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-brand-900/70">Localidad</label>
+                  <label className="mb-1 block text-sm font-medium text-brand-900/80">Localidad</label>
                   <input
                     name="city"
                     required
                     placeholder="Ej: Tandil, Buenos Aires"
-                    className="w-full rounded-lg border border-brand-100 bg-brand-50/40 px-3 py-2.5 text-brand-900 placeholder:text-brand-900/30 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+                    className="w-full rounded-xl border border-brand-400/60 bg-white px-3 py-2.5 text-brand-900 placeholder:text-brand-900/50 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                   />
                 </div>
                 <button
@@ -121,6 +127,35 @@ export function PrelaunchLanding({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ScrollToFormArrow() {
+  return (
+    <div className="pointer-events-none sticky bottom-4 z-30 flex justify-center pb-2">
+      <a
+        href="#preinscripcion"
+        className="pointer-events-auto flex flex-col items-center gap-1.5"
+      >
+        <span className="rounded-full border-2 border-white bg-brand-700 px-6 py-2.5 text-base font-semibold text-white shadow-lg">
+          Inscribirse aquí
+        </span>
+        <span className="flex h-11 w-11 animate-bounce items-center justify-center rounded-full border-2 border-brand-400 bg-white text-brand-700 shadow-lg motion-reduce:animate-none">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-6 w-6"
+            aria-hidden="true"
+          >
+            <path d="M12 4v16M5 13l7 7 7-7" />
+          </svg>
+        </span>
+      </a>
     </div>
   );
 }
