@@ -25,7 +25,7 @@ export default async function MyDataPage() {
         name={name}
         defaultValue={value ?? ""}
         maxLength={150}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2.5"
+        className="w-full rounded-xl border border-brand-400/60 bg-white px-3 py-2.5 text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700"
         {...props}
       />
     </div>
@@ -33,7 +33,7 @@ export default async function MyDataPage() {
 
   return (
     <div className="mx-auto max-w-md py-8">
-      <h1 className="text-2xl font-bold text-gray-900">Tus datos</h1>
+      <h1 className="font-display text-3xl font-bold italic text-brand-900">Tus datos</h1>
       <p className="mb-6 mt-1 text-gray-600">
         {reseller.dni
           ? "Mantenelos al día para no tener problemas con tus pagos."
@@ -62,19 +62,19 @@ export default async function MyDataPage() {
           {field("postalCode", "Código postal", reseller.postalCode, { required: true, autoComplete: "postal-code" })}
         </div>
 
-        <h2 className="mt-4 text-lg font-bold text-gray-900">Dónde cobrás tus comisiones</h2>
+        <h2 className="mt-4 font-display text-xl font-bold italic text-brand-900">Dónde cobrás tus comisiones</h2>
         <p className="-mt-3 text-sm text-gray-600">Si todavía no lo tenés, podés cargarlo después.</p>
         {field("payoutAccount", "CBU, CVU o alias", reseller.payoutAccount, { autoCapitalize: "none" })}
         {field("payoutHolder", "Titular de la cuenta", reseller.payoutHolder)}
 
         <button
           type="submit"
-          className="mt-2 rounded-lg bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700"
+          className="mt-2 rounded-full bg-brand-700 px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-900"
         >
           Guardar mis datos
         </button>
         {reseller.dni && (
-          <Link href="/revendedora/panel" className="py-2 text-center text-sm text-gray-700 hover:underline">
+          <Link href="/revendedora/panel" className="py-2 text-center text-sm font-semibold text-brand-700 hover:underline">
             Volver a mi panel
           </Link>
         )}
