@@ -65,9 +65,19 @@ model Reseller {
   discountPercent Float    @default(10)
   active          Boolean  @default(true)
   discountActive  Boolean  @default(true)
+  /// Última vez que se le abrió un WhatsApp desde el panel de mensajes.
+  lastMessageAt   DateTime?
   createdAt       DateTime @default(now())
 
   orders Order[]
+}
+
+/// Mensajes predeterminados de WhatsApp para las revendedoras.
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
 }
 
 model SiteSettings {

@@ -52,14 +52,22 @@ export default async function AdminResellersPage({
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900">Revendedoras</h1>
-        <Link
-          href="/admin/revendedoras/nueva"
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          + Nueva revendedora
-        </Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link
+            href="/admin/revendedoras/mensajes"
+            className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800"
+          >
+            Enviar WhatsApp
+          </Link>
+          <Link
+            href="/admin/revendedoras/nueva"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            + Nueva revendedora
+          </Link>
+        </div>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
