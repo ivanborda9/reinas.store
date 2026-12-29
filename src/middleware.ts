@@ -9,6 +9,7 @@ import {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  if (process.env.VERCEL_ENV === "preview") return NextResponse.next();
   if (pathname.startsWith("/admin")) {
     if (pathname === "/admin/login") {
       return NextResponse.next();

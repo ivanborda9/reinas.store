@@ -18,12 +18,12 @@ export async function assignResellerNumbers(): Promise<void> {
     await prisma.$executeRaw`
       WITH pending AS (
         SELECT "id", ROW_NUMBER() OVER (ORDER BY "createdAt", "id") AS position
-        FROM "Reseller"
+        FROM "prueba"."Reseller"
         WHERE "number" IS NULL
           AND ("email" IS NULL OR "email" NOT LIKE '%@example.com')
       )
-      UPDATE "Reseller" AS r
-      SET "number" = (SELECT COALESCE(MAX("number"), 0) FROM "Reseller") + pending.position
+      UPDATE "prueba"."Reseller" AS r
+      SET "number" = (SELECT COALESCE(MAX("number"), 0) FROM "prueba"."Reseller") + pending.position
       FROM pending
       WHERE r."id" = pending."id"
     `;
