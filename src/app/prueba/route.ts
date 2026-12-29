@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   if (step === "activate") {
     const f = new FormData(); const p = randomBytes(9).toString("hex");
     f.set("username", q.get("u") || "maria.prueba"); f.set("password", p); f.set("passwordRepeat", q.get("bad") ? "x" : p);
-    await activateAccess(q.get("t") || (await maria()).accessToken || "nada", f);
+    await activateAccess(q.get("t") || (await maria()).accessToken || "nada", { error: null }, f);
   }
   if (step === "confirm") await confirmDelivery(q.get("id")!);
   if (step === "payout") await registerPayout((await maria()).id, Number(q.get("amount")));
