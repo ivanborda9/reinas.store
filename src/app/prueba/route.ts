@@ -15,6 +15,15 @@ export async function GET(req: NextRequest) {
     await prisma.siteSettings.update({ where: { id: "singleton" }, data: { prelaunchMode: false, primaryColor: "#B45576", storeName: "MOHANA" } });
     await prisma.reseller.upsert({ where: { code: "PRUEBA01" }, update: {}, create: { name: "María Prueba", phone: "2281 444444", city: "Azul", code: "PRUEBA01", active: false, discountPercent: 0 } });
     await ensureResellerLinks();
+    const m0 = await maria();
+    await prisma.siteSettings.update({ where: { id: "singleton" }, data: { prelaunchMode: true, commissionBronce: 15, commissionPlata: 20, commissionOro: 25, commissionPlatino: 30 } });
+    await prisma.reseller.update({ where: { id: m0.id }, data: { dni: "11111111", address: "Calle Falsa 123", province: "Buenos Aires", postalCode: "7300", payoutAccount: "ALIAS.DE.PRUEBA", payoutHolder: "María Prueba" } });
+    if ((await prisma.order.count()) === 0) {
+      const prod = await prisma.product.findFirstOrThrow();
+      const pay = await prisma.commissionPayout.create({ data: { resellerId: m0.id, amount: 3000, account: "ALIAS.DE.PRUEBA" } });
+      const rows: [string, string, number, string | null][] = [["Clienta Uno", "CONFIRMADO", 23500, null], ["Clienta Dos", "ENVIADO", 18000, null], ["Clienta Tres", "ENTREGADO", 46500, null], ["Clienta Cuatro", "ENTREGADO", 20000, pay.id]];
+      for (const [customerName, status, total, payoutId] of rows) await prisma.order.create({ data: { customerName, status, total, subtotal: total, payoutId, customerPhone: "2281 555555", customerAddress: "Avenida Ejemplo 456, Tandil, Buenos Aires (CP 7000)", resellerId: m0.id, viaLink: true, commissionLevel: "BRONCE", commissionPercent: 15, commissionAmount: total * 0.15, items: { create: [{ productId: prod.id, productName: prod.name, price: total, quantity: 1 }] } } });
+    }
   }
   if (step === "activate") {
     const f = new FormData(); const p = randomBytes(9).toString("hex");
