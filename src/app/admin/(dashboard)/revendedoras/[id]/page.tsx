@@ -10,6 +10,8 @@ import {
   argentinaWeekRangeFromKey,
 } from "@/lib/reports";
 
+import { formatResellerNumber } from "@/lib/resellerNumber";
+
 export const dynamic = "force-dynamic";
 
 export default async function ResellerDetailPage({ params }: { params: { id: string } }) {
@@ -49,7 +51,7 @@ export default async function ResellerDetailPage({ params }: { params: { id: str
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{reseller.name}</h1>
           <p className="text-sm text-gray-500">
-            Código <span className="font-mono text-brand-700">{reseller.code}</span>
+            N° {formatResellerNumber(reseller.number)} · Código <span className="font-mono text-brand-700">{reseller.code}</span>
             {reseller.city && ` · ${reseller.city}`}
             {reseller.phone && ` · ${reseller.phone}`}
           </p>

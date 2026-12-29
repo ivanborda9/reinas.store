@@ -54,6 +54,8 @@ model ProductImage {
 
 model Reseller {
   id              String   @id @default(cuid())
+  /// Número fijo por orden de inscripción. Lo asigna assignResellerNumbers().
+  number          Int?     @unique
   name            String
   email           String?  @unique
   phone           String?

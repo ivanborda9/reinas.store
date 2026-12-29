@@ -2,18 +2,21 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 import { buildCostMap, buildResellerStats } from "@/lib/reports";
+import { assignResellerNumbers, formatResellerNumber } from "@/lib/resellerNumber";
 import { toggleResellerActive, toggleResellerDiscountActive, deleteReseller } from "./actions";
 import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
 
 export const dynamic = "force-dynamic";
 
-type SortKey = "ventas" | "ganancia" | "localidad";
+type SortKey = "numero" | "ventas" | "ganancia" | "localidad";
 
 export default async function AdminResellersPage({
   searchParams,
 }: {
   searchParams: { sort?: string };
 }) {
+  await assignResellerNumbers();
+
   const [resellers, orders, products] = await Promise.all([
     prisma.reseller.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.order.findMany({ include: { items: true } }),
@@ -24,7 +27,9 @@ export default async function AdminResellersPage({
   const rows = resellers.map((r) => ({ reseller: r, stats: buildResellerStats(r, orders, costMap) }));
 
   const sort = (searchParams.sort as SortKey) || undefined;
-  if (sort === "ventas") {
+  if (sort === "numero") {
+    rows.sort((a, b) => (a.reseller.number ?? Infinity) - (b.reseller.number ?? Infinity));
+  } else if (sort === "ventas") {
     rows.sort((a, b) => b.stats.salesCount - a.stats.salesCount);
   } else if (sort === "ganancia") {
     rows.sort((a, b) => b.stats.netProfitGenerated - a.stats.netProfitGenerated);
@@ -69,6 +74,7 @@ export default async function AdminResellersPage({
         >
           Más recientes
         </Link>
+        {sortLink("numero", "Número")}
         {sortLink("ventas", "Más ventas")}
         {sortLink("ganancia", "Más ganancia generada")}
         {sortLink("localidad", "Localidad")}
@@ -78,6 +84,7 @@ export default async function AdminResellersPage({
         <table className="min-w-full divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>
+              <th className="px-4 py-3">N°</th>
               <th className="px-4 py-3">Nombre</th>
               <th className="px-4 py-3">WhatsApp</th>
               <th className="px-4 py-3">Localidad</th>
@@ -92,6 +99,9 @@ export default async function AdminResellersPage({
           <tbody className="divide-y divide-gray-100">
             {rows.map(({ reseller: r, stats }) => (
               <tr key={r.id}>
+                <td className="px-4 py-3 font-semibold tabular-nums text-gray-900">
+                  {formatResellerNumber(r.number)}
+                </td>
                 <td className="px-4 py-3 font-medium text-gray-900">
                   <Link href={`/admin/revendedoras/${r.id}`} className="hover:text-brand-700 hover:underline">
                     {r.name}
