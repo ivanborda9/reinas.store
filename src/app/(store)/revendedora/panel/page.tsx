@@ -83,21 +83,25 @@ export default async function RevendedoraPanelPage({
   );
 
   return (
-    <div className="mx-auto max-w-3xl py-4">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Hola, {reseller.name.split(" ")[0]}</h1>
-          <p className="text-gray-600">
-            Nivel <strong className="text-gray-900">{LEVEL_LABELS[parseLevel(reseller.level)]}</strong>
-            {percent !== null && ` · ${formatPercent(percent)} de comisión`}
-          </p>
+    <div className="mx-auto max-w-3xl">
+      <header className="mb-5 rounded-3xl bg-brand-700 p-6 text-white shadow-[0_10px_30px_-10px_rgb(var(--brand-700)/0.55)]">
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="min-w-0 break-words font-display text-3xl font-bold italic">
+            Hola, {reseller.name.split(" ")[0]}
+          </h1>
+          <form action={logoutReseller}>
+            <button type="submit" className="-mr-2 -mt-1 px-2 py-2 text-sm font-medium text-white hover:underline">
+              Salir
+            </button>
+          </form>
         </div>
-        <form action={logoutReseller}>
-          <button type="submit" className="py-1 text-sm text-gray-700 hover:underline">
-            Salir
-          </button>
-        </form>
-      </div>
+        <p className="mt-1">
+          Nivel {LEVEL_LABELS[parseLevel(reseller.level)]}
+          {percent !== null && ` · ${formatPercent(percent)} de comisión`}
+        </p>
+        <p className="mt-6 text-sm">Tenés para cobrar</p>
+        <p className="text-4xl font-bold tabular-nums">{formatPrice(toCollect)}</p>
+      </header>
 
       {searchParams.guardado && (
         <p role="status" className="mb-6 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900">
@@ -105,8 +109,8 @@ export default async function RevendedoraPanelPage({
         </p>
       )}
 
-      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="font-bold text-gray-900">El link de tu tienda</h2>
+      <section className="mb-6 rounded-2xl border border-brand-100 bg-white p-5">
+        <h2 className="font-display text-xl font-bold italic text-brand-900">El link de tu tienda</h2>
         {!reseller.active || !shopUrl ? (
           <p className="mt-1 text-sm text-gray-700">
             Tu cuenta está pendiente de aprobación. Cuando la activemos, acá vas a tener tu link.
@@ -119,6 +123,7 @@ export default async function RevendedoraPanelPage({
                 : "Compartilo con tus clientas: todo lo que compren desde ahí queda a tu nombre."}
             </p>
             <CopyLink
+              brand
               url={shopUrl}
               label="Copiar mi link"
               shareText={
@@ -129,22 +134,20 @@ export default async function RevendedoraPanelPage({
         )}
         <Link
           href="/revendedora/catalogo"
-          className="mt-3 block rounded-lg border border-gray-300 px-4 py-2.5 text-center text-sm font-semibold text-gray-800 hover:bg-gray-50"
+          className="mt-2 block rounded-full border border-brand-400 bg-white px-4 py-3 text-center text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
         >
           Ver cuánto gano con cada artículo
         </Link>
       </section>
 
-      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-3 font-bold text-gray-900">Tus comisiones</h2>
-        <p className="text-sm text-gray-600">A cobrar</p>
-        <p className="text-3xl font-bold text-green-800">{formatPrice(toCollect)}</p>
-        <dl className="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 text-sm">
+      <section className="mb-6 rounded-2xl border border-brand-100 bg-white p-5">
+        <h2 className="mb-3 font-display text-xl font-bold italic text-brand-900">Tus comisiones</h2>
+        <dl className="flex flex-col gap-2 text-sm">
           <Amount label="En ventas sin confirmar la entrega" value={unconfirmed} />
           <Amount label="Ganadas en total" value={earned} />
           <Amount label="Ya cobradas" value={collected} />
         </dl>
-        <div className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-gray-50 p-3 text-sm">
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-brand-50 px-4 py-3 text-sm">
           <div className="min-w-0">
             <p className="text-gray-600">Las depositamos en</p>
             <p className="break-all font-semibold text-gray-900">
@@ -152,15 +155,15 @@ export default async function RevendedoraPanelPage({
             </p>
             {reseller.payoutHolder && <p className="text-gray-600">{reseller.payoutHolder}</p>}
           </div>
-          <Link href="/revendedora/datos" className="flex-shrink-0 py-2 font-semibold text-gray-900 underline">
+          <Link href="/revendedora/datos" className="flex-shrink-0 rounded-full border border-brand-400 bg-white px-4 py-2 font-semibold text-brand-700 transition-colors hover:bg-brand-50">
             {reseller.payoutAccount ? "Cambiar" : "Cargar"}
           </Link>
         </div>
       </section>
 
       {rewardProgress.length > 0 && (
-        <div className="mb-8 rounded-xl border border-gray-200 bg-white p-5">
-          <h2 className="mb-1 font-bold text-gray-900">Premios de esta semana</h2>
+        <div className="mb-8 rounded-2xl border border-brand-100 bg-white p-5">
+          <h2 className="mb-1 font-display text-xl font-bold italic text-brand-900">Premios de esta semana</h2>
           <p className="mb-3 text-xs text-gray-500">
             {formatWeekLabel(currentWeekKey)} · llevás vendido {formatPrice(currentWeekTotal)}
           </p>
@@ -192,14 +195,14 @@ export default async function RevendedoraPanelPage({
         </div>
       )}
 
-      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-1 font-bold text-gray-900">Tus ventas</h2>
+      <section className="mb-6 rounded-2xl border border-brand-100 bg-white p-5">
+        <h2 className="mb-1 font-display text-xl font-bold italic text-brand-900">Tus ventas</h2>
         {sales.length === 0 ? (
           <p className="text-sm text-gray-600">
             Cuando una clienta compre con tu link, la venta aparece acá.
           </p>
         ) : (
-          <ul className="divide-y divide-gray-100 text-sm">
+          <ul className="divide-y divide-brand-100 text-sm">
             {sales.map((o, i) => (
               // Sin el id completo del pedido: con él se podría confirmar la entrega por la clienta.
               <li key={i} className="py-4">
@@ -229,7 +232,7 @@ export default async function RevendedoraPanelPage({
                 <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <span className="text-gray-700">Total {formatPrice(o.total)}</span>
                   {o.status !== "CANCELADO" && (
-                    <span className="font-semibold text-gray-900">
+                    <span className="font-semibold text-brand-700">
                       Tu comisión {o.commissionAmount === null ? "a definir" : formatPrice(o.commissionAmount)}
                       <span className="font-normal text-gray-600">
                         {o.payoutId
@@ -249,12 +252,12 @@ export default async function RevendedoraPanelPage({
         )}
       </section>
 
-      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-1 font-bold text-gray-900">Comisiones cobradas</h2>
+      <section className="mb-6 rounded-2xl border border-brand-100 bg-white p-5">
+        <h2 className="mb-1 font-display text-xl font-bold italic text-brand-900">Comisiones cobradas</h2>
         {payouts.length === 0 ? (
           <p className="text-sm text-gray-600">Todavía no hay pagos registrados.</p>
         ) : (
-          <ul className="divide-y divide-gray-100 text-sm">
+          <ul className="divide-y divide-brand-100 text-sm">
             {payouts.map((p) => (
               <li key={p.id} className="flex items-start justify-between gap-4 py-3">
                 <div className="min-w-0">
@@ -272,11 +275,11 @@ export default async function RevendedoraPanelPage({
       </section>
 
       {oldPurchases.length > 0 && (
-        <details className="mb-6 rounded-xl border border-gray-200 bg-white p-5 text-sm">
+        <details className="mb-6 rounded-2xl border border-brand-100 bg-white p-5 text-sm">
           <summary className="cursor-pointer font-bold text-gray-900">
             Tus compras anteriores ({oldPurchases.length})
           </summary>
-          <ul className="mt-2 divide-y divide-gray-100">
+          <ul className="mt-2 divide-y divide-brand-100">
             {oldPurchases.map((o) => (
               <li key={o.id} className="flex justify-between py-2 text-gray-700">
                 <span>
@@ -289,7 +292,7 @@ export default async function RevendedoraPanelPage({
         </details>
       )}
 
-      <Link href="/revendedora/datos" className="block py-2 text-center text-sm text-gray-700 hover:underline">
+      <Link href="/revendedora/datos" className="block rounded-full border border-brand-400 bg-white px-4 py-3 text-center text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50">
         Editar mis datos
       </Link>
     </div>

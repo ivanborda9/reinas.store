@@ -19,12 +19,12 @@ export default async function ActivateAccessPage({
   ]);
   if (!reseller) redirect("/revendedora/login?usado=1");
 
-  const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2.5";
+  const inputClass = "w-full rounded-xl border border-brand-400/60 bg-white px-3 py-2.5 text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-700";
   const labelClass = "mb-1 block text-sm font-medium text-gray-700";
 
   return (
     <div className="mx-auto max-w-md py-8">
-      <h1 className="text-2xl font-bold text-gray-900">¡Hola, {reseller.name.split(" ")[0]}!</h1>
+      <h1 className="font-display text-3xl font-bold italic text-brand-900">¡Hola, {reseller.name.split(" ")[0]}!</h1>
       <p className="mb-6 mt-1 text-gray-600">
         {reseller.username
           ? "Elegí una contraseña nueva para entrar a tu panel."
@@ -80,7 +80,7 @@ export default async function ActivateAccessPage({
         </div>
         <button
           type="submit"
-          className="mt-2 rounded-lg bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700"
+          className="mt-2 rounded-full bg-brand-700 px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-900"
         >
           Entrar a mi panel
         </button>
