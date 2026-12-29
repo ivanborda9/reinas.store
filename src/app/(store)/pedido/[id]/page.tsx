@@ -92,7 +92,7 @@ export default async function OrderConfirmationPage({
           ? `Pedido #${order.id.slice(-6).toUpperCase()}: el pago no se pudo procesar. Podés reintentar con otra tarjeta o coordinar por WhatsApp.`
           : isMercadoPago && order.paymentStatus === "PENDIENTE"
             ? `Pedido #${order.id.slice(-6).toUpperCase()} recibido. Te vamos a avisar apenas se confirme el pago.`
-            : `Pedido #${order.id.slice(-6).toUpperCase()} recibido.`}
+            : `Recibimos tu pedido #${order.id.slice(-6).toUpperCase()}.`}
       </p>
 
       {order.viaLink && (

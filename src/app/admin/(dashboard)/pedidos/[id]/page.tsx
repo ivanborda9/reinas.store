@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { formatPrice, formatDate, formatVariantLabel, ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/lib/format";
+import { formatPrice, formatDate, formatVariantLabel, ORDER_STATUSES, ORDER_STATUS_LABELS, LINK_SALE_STATUS_LABELS } from "@/lib/format";
 import { toWhatsappNumber } from "@/lib/phone";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { formatPercent, LEVEL_LABELS, parseLevel } from "@/lib/levels";
@@ -147,7 +147,7 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
           >
             {ORDER_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {ORDER_STATUS_LABELS[s]}
+                {order.viaLink ? LINK_SALE_STATUS_LABELS[s] : ORDER_STATUS_LABELS[s]}
               </option>
             ))}
           </select>
