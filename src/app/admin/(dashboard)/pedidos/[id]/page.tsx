@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatPrice, formatDate, formatVariantLabel, ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/lib/format";
+import { toWhatsappNumber } from "@/lib/phone";
+import { getSiteUrl } from "@/lib/siteUrl";
+import { formatPercent, LEVEL_LABELS, parseLevel } from "@/lib/levels";
 import { updateOrderStatus } from "../actions";
 
 export default async function AdminOrderDetailPage({ params }: { params: { id: string } }) {
@@ -9,6 +12,9 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
     include: { items: true, reseller: true },
   });
   if (!order) notFound();
+
+  const customerWhatsapp = order.viaLink ? toWhatsappNumber(order.customerPhone) : null;
+  const deliveryMessage = `¡Hola ${order.customerName.split(" ")[0]}! Tu pedido ya está en camino. Cuando lo recibas, confirmalo acá: ${getSiteUrl()}/pedido/${order.id}`;
 
   return (
     <div className="max-w-2xl">
@@ -43,6 +49,23 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
           <h2 className="mb-2 font-semibold text-gray-900">Nota del pedido</h2>
           <p className="text-sm text-gray-700">{order.notes || "Sin nota."}</p>
         </div>
+        {order.viaLink && (
+          <div className="rounded-xl border border-gray-200 bg-white p-4 sm:col-span-2">
+            <h2 className="mb-2 font-semibold text-gray-900">Comisión</h2>
+            <p className="text-sm text-gray-700">
+              {order.commissionPercent === null || order.commissionAmount === null
+                ? `Falta definir el porcentaje del nivel ${LEVEL_LABELS[parseLevel(order.commissionLevel)]} en Comisiones.`
+                : `${formatPrice(order.commissionAmount)} (${formatPercent(order.commissionPercent)}, nivel ${LEVEL_LABELS[parseLevel(order.commissionLevel)]})`}
+              {order.payoutId
+                ? " · Pagada"
+                : order.status === "ENTREGADO"
+                  ? " · Ganada, a pagar"
+                  : order.status === "CANCELADO"
+                    ? " · Cancelada"
+                    : " · Se confirma con la entrega"}
+            </p>
+          </div>
+        )}
         <div className="rounded-xl border border-gray-200 bg-white p-4 sm:col-span-2">
           <h2 className="mb-2 font-semibold text-gray-900">Pago</h2>
           <p className="text-sm text-gray-700">
@@ -111,6 +134,11 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
 
       <div className="rounded-xl border border-gray-200 bg-white p-4">
         <h2 className="mb-3 font-semibold text-gray-900">Estado del pedido</h2>
+        {order.payoutId ? (
+          <p className="text-sm text-gray-700">
+            {ORDER_STATUS_LABELS.ENTREGADO}. La comisión ya se pagó, así que el estado no se puede cambiar.
+          </p>
+        ) : (
         <form action={updateOrderStatus.bind(null, order.id)} className="flex items-center gap-3">
           <select
             name="status"
@@ -130,6 +158,23 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
             Actualizar
           </button>
         </form>
+        )}
+        {order.deliveredAt && (
+          <p className="mt-3 text-sm text-gray-600">
+            Entrega confirmada {order.deliveredBy === "CLIENTA" ? "por la clienta" : "desde el panel"} el{" "}
+            {formatDate(order.deliveredAt)}.
+          </p>
+        )}
+        {order.viaLink && order.status === "ENVIADO" && customerWhatsapp && (
+          <a
+            href={`https://wa.me/${customerWhatsapp}?text=${encodeURIComponent(deliveryMessage)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 block rounded-lg bg-green-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-green-800"
+          >
+            Avisarle a la clienta y pedirle que confirme la entrega
+          </a>
+        )}
       </div>
     </div>
   );

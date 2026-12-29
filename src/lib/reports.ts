@@ -17,16 +17,17 @@ export function orderCost(
 /**
  * Ganancia neta de un pedido: total cobrado (ya con el descuento de la
  * revendedora aplicado) menos el costo de los productos vendidos (0 para los
- * que no tienen costo cargado).
+ * que no tienen costo cargado) y menos la comisión si se vendió por link.
  */
 export function orderNetProfit(
   order: {
     total: number;
+    commissionAmount?: number | null;
     items: { productId: string; quantity: number }[];
   },
   costByProductId: CostMap
 ): number {
-  return order.total - orderCost(order.items, costByProductId);
+  return order.total - orderCost(order.items, costByProductId) - (order.commissionAmount ?? 0);
 }
 
 export function startOfDay(date: Date): Date {
@@ -121,6 +122,7 @@ export function revenueWeightedMarginPercent(
 type OrderForStats = {
   status: string;
   total: number;
+  commissionAmount?: number | null;
   createdAt: Date;
   resellerId: string | null;
   items: { productId: string; productName: string; price: number; quantity: number }[];

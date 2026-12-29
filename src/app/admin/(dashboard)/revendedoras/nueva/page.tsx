@@ -15,7 +15,7 @@ export default function NewResellerPage({ searchParams }: { searchParams: { erro
           phone: "",
           city: "",
           code: "",
-          discountPercent: 10,
+          level: "BRONCE",
         }}
       />
     </div>

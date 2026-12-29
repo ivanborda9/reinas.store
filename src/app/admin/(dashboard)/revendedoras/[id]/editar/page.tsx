@@ -18,7 +18,7 @@ export default async function EditResellerPage({ params }: { params: { id: strin
           phone: reseller.phone,
           city: reseller.city,
           code: reseller.code,
-          discountPercent: reseller.discountPercent,
+          level: reseller.level,
         }}
         submitLabel="Guardar cambios"
         hasPassword={Boolean(reseller.passwordHash)}

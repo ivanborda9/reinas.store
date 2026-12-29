@@ -1,10 +1,12 @@
+import { LEVEL_LABELS, RESELLER_LEVELS } from "@/lib/levels";
+
 type ResellerFormValues = {
   name: string;
   email: string | null;
   phone: string | null;
   city: string | null;
   code: string;
-  discountPercent: number;
+  level: string;
 };
 
 export function ResellerForm({
@@ -73,26 +75,27 @@ export function ResellerForm({
           className="w-full rounded-lg border border-gray-300 px-3 py-2 uppercase"
         />
         <p className="mt-1 text-xs text-gray-400">
-          Es el código que ella usa para comprar en la tienda a precio mayorista.
+          Para identificarla en pedidos y reportes.
         </p>
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">
-          Descuento mayorista para ella (%)
+        <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="level">
+          Nivel
         </label>
-        <input
-          name="discountPercent"
-          type="number"
-          min={0}
-          max={100}
-          step="0.1"
-          required
-          defaultValue={initial?.discountPercent}
+        <select
+          id="level"
+          name="level"
+          defaultValue={initial?.level}
           className="w-full max-w-xs rounded-lg border border-gray-300 px-3 py-2"
-        />
-        <p className="mt-1 text-xs text-gray-400">
-          Lo que paga de menos al comprar con su código. Ella después revende cada prenda al precio
-          que quiera: la diferencia es su ganancia, y no la vemos ni la manejamos nosotros.
+        >
+          {RESELLER_LEVELS.map((level) => (
+            <option key={level} value={level}>
+              {LEVEL_LABELS[level]}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-gray-500">
+          Define su comisión en las próximas ventas. Las que ya hizo no cambian.
         </p>
       </div>
       <div>
@@ -107,8 +110,7 @@ export function ResellerForm({
           className="w-full rounded-lg border border-gray-300 px-3 py-2"
         />
         <p className="mt-1 text-xs text-gray-400">
-          Con email y esta contraseña, la revendedora puede entrar a /revendedora/login a ver su
-          historial de compras.
+          No hace falta: con el link de acceso ella crea su usuario y contraseña.
         </p>
       </div>
       <button

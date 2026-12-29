@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
+import { parseLevel } from "@/lib/levels";
+import { getAdminRole } from "@/lib/adminSession";
+import { newAccessToken } from "@/lib/resellerLinks";
 
 function parseResellerForm(formData: FormData) {
   return {
@@ -14,7 +17,7 @@ function parseResellerForm(formData: FormData) {
     code: String(formData.get("code") || "")
       .trim()
       .toUpperCase(),
-    discountPercent: Number(formData.get("discountPercent") || 0),
+    level: parseLevel(formData.get("level")),
     password: String(formData.get("password") || ""),
   };
 }
@@ -57,16 +60,20 @@ export async function toggleResellerActive(id: string, active: boolean) {
   revalidatePath("/admin/revendedoras");
 }
 
-export async function toggleResellerDiscountActive(id: string, discountActive: boolean) {
-  await prisma.reseller.update({ where: { id }, data: { discountActive } });
-  revalidatePath("/admin/revendedoras");
+/** Link nuevo para entrar al panel. Sirve si perdió el anterior o se olvidó la contraseña. */
+export async function regenerateAccess(id: string) {
+  if ((await getAdminRole()) !== "owner") return;
+  await prisma.reseller.update({ where: { id }, data: { accessToken: newAccessToken() } });
+  revalidatePath(`/admin/revendedoras/${id}`);
 }
 
 export async function deleteReseller(id: string) {
-  try {
-    await prisma.reseller.delete({ where: { id } });
-  } catch {
+  // Con ventas no se borra: se perdería quién las hizo y qué comisión se le debe.
+  const orders = await prisma.order.count({ where: { resellerId: id } });
+  if (orders > 0) {
     await prisma.reseller.update({ where: { id }, data: { active: false } });
+  } else {
+    await prisma.reseller.deleteMany({ where: { id } });
   }
   revalidatePath("/admin/revendedoras");
 }

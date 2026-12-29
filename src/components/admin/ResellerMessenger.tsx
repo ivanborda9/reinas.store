@@ -16,6 +16,8 @@ export type MessengerReseller = {
   whatsapp: string | null;
   city: string | null;
   code: string;
+  accessLink: string;
+  storeLink: string;
   active: boolean;
   lastMessageAt: string | null;
 };
@@ -39,8 +41,10 @@ function fillMessage(body: string, r: MessengerReseller): string {
     numero: r.number,
     codigo: r.code,
     localidad: r.city || "",
+    link_acceso: r.accessLink,
+    link_tienda: r.storeLink,
   };
-  return body.replace(/\{(nombre|numero|codigo|localidad)\}/g, (_, key: string) => values[key]);
+  return body.replace(/\{(nombre|numero|codigo|localidad|link_acceso|link_tienda)\}/g, (_, key: string) => values[key]);
 }
 
 function formatDay(iso: string): string {
@@ -54,16 +58,18 @@ function formatDay(iso: string): string {
 export function ResellerMessenger({
   resellers,
   templates: initialTemplates,
-  starterBody,
+  starters,
 }: {
   resellers: MessengerReseller[];
   templates: SavedTemplate[];
-  starterBody: string;
+  /** Mensajes sugeridos: se ofrecen hasta que haya uno guardado con el mismo nombre. */
+  starters: { title: string; body: string }[];
 }) {
+  const initial = initialTemplates[0] ?? starters[0];
   const [templates, setTemplates] = useState(initialTemplates);
   const [templateId, setTemplateId] = useState<string | null>(initialTemplates[0]?.id ?? null);
-  const [title, setTitle] = useState(initialTemplates[0]?.title ?? "Volver a contactar");
-  const [body, setBody] = useState(initialTemplates[0]?.body ?? starterBody);
+  const [title, setTitle] = useState(initial.title);
+  const [body, setBody] = useState(initial.body);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -75,6 +81,7 @@ export function ResellerMessenger({
   const [position, setPosition] = useState(0);
   const [openedCount, setOpenedCount] = useState(0);
 
+  const suggestions = starters.filter((s) => !templates.some((t) => t.title === s.title));
   const visible = resellers.filter(
     (r) => filter === "todas" || r.active === (filter === "activas")
   );
@@ -232,7 +239,25 @@ export function ResellerMessenger({
               {t.title}
             </button>
           ))}
-          <button type="button" onClick={() => pickTemplate(null)} className={chip(templateId === null)}>
+          {suggestions.map((s) => (
+            <button
+              key={s.title}
+              type="button"
+              onClick={() => {
+                pickTemplate(null);
+                setTitle(s.title);
+                setBody(s.body);
+              }}
+              className={chip(templateId === null && title === s.title)}
+            >
+              {s.title}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => pickTemplate(null)}
+            className={chip(templateId === null && !suggestions.some((s) => s.title === title))}
+          >
             + Nuevo mensaje
           </button>
         </div>
@@ -256,7 +281,8 @@ export function ResellerMessenger({
           className="w-full rounded-lg border border-gray-300 px-3 py-2"
         />
         <p className="mt-1 text-xs text-gray-600">
-          Se completan solos: {"{nombre}"}, {"{numero}"}, {"{codigo}"} y {"{localidad}"}.
+          Se completan solos: {"{nombre}"}, {"{numero}"}, {"{codigo}"}, {"{localidad}"},{" "}
+          {"{link_acceso}"} (para crear su usuario) y {"{link_tienda}"}.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <button

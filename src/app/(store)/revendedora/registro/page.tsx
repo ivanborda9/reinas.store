@@ -9,7 +9,7 @@ export default function RegistroRevendedoraPage({
     <div className="mx-auto max-w-md py-10">
       <h1 className="mb-1 text-2xl font-bold text-gray-900">Registrate como revendedora</h1>
       <p className="mb-6 text-sm text-gray-500">
-        Vamos a revisar tu solicitud y activar tu código en poco tiempo.
+        Vamos a revisar tu solicitud y activar tu tienda en poco tiempo.
       </p>
 
       {searchParams.error && (

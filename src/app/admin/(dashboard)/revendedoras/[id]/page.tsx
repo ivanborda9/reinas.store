@@ -10,13 +10,35 @@ import {
   argentinaWeekRangeFromKey,
 } from "@/lib/reports";
 
+import { CopyLink } from "@/components/CopyLink";
+import { LEVEL_LABELS, parseLevel } from "@/lib/levels";
+import { ensureResellerLinks } from "@/lib/resellerLinks";
+import { accessLink, getSiteUrl, storeLink } from "@/lib/siteUrl";
+import { regenerateAccess } from "../actions";
 import { formatResellerNumber } from "@/lib/resellerNumber";
 
 export const dynamic = "force-dynamic";
 
 export default async function ResellerDetailPage({ params }: { params: { id: string } }) {
+  await ensureResellerLinks();
   const reseller = await prisma.reseller.findUnique({ where: { id: params.id } });
   if (!reseller) notFound();
+
+  const siteUrl = getSiteUrl();
+  const shopUrl = storeLink(siteUrl, reseller.storeSlug);
+  const details: [string, string | null][] = [
+    ["Usuario", reseller.username],
+    ["DNI", reseller.dni],
+    ["Fecha de nacimiento", reseller.birthDate?.split("-").reverse().join("/") ?? null],
+    ["Email", reseller.email],
+    [
+      "Dirección",
+      reseller.address &&
+        `${reseller.address}, ${reseller.city}, ${reseller.province} (CP ${reseller.postalCode})`,
+    ],
+    ["CBU / alias", reseller.payoutAccount],
+    ["Titular de la cuenta", reseller.payoutHolder],
+  ];
 
   const currentWeekKey = argentinaWeekKey(new Date());
 
@@ -51,7 +73,7 @@ export default async function ResellerDetailPage({ params }: { params: { id: str
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{reseller.name}</h1>
           <p className="text-sm text-gray-500">
-            N° {formatResellerNumber(reseller.number)} · Código <span className="font-mono text-brand-700">{reseller.code}</span>
+            N° {formatResellerNumber(reseller.number)} · {LEVEL_LABELS[parseLevel(reseller.level)]} · Código <span className="font-mono text-brand-700">{reseller.code}</span>
             {reseller.city && ` · ${reseller.city}`}
             {reseller.phone && ` · ${reseller.phone}`}
           </p>
@@ -62,6 +84,53 @@ export default async function ResellerDetailPage({ params }: { params: { id: str
         >
           Editar
         </Link>
+      </div>
+
+      <div className="mb-8 grid gap-4 lg:grid-cols-2">
+        <section className="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="mb-3 font-bold text-gray-900">Datos</h2>
+          <dl className="flex flex-col gap-2 text-sm">
+            {details.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4">
+                <dt className="flex-shrink-0 text-gray-600">{label}</dt>
+                <dd className="min-w-0 break-words text-right font-medium text-gray-900">
+                  {value || "Sin cargar"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section className="flex flex-col gap-5 rounded-xl border border-gray-200 bg-white p-5">
+          {shopUrl && (
+            <div>
+              <h2 className="mb-2 font-bold text-gray-900">Link de su tienda</h2>
+              <CopyLink url={shopUrl} />
+            </div>
+          )}
+          <div>
+            <h2 className="mb-2 font-bold text-gray-900">Acceso a su panel</h2>
+            {reseller.accessToken ? (
+              <>
+                <CopyLink url={accessLink(siteUrl, reseller.accessToken)} />
+                <p className="mt-2 text-xs text-gray-600">
+                  Es personal y sirve una sola vez. Mandáselo solo a ella.
+                </p>
+              </>
+            ) : (
+              <form action={regenerateAccess.bind(null, reseller.id)}>
+                <p className="mb-2 text-sm text-gray-600">
+                  Ya creó su acceso. Si se olvidó la contraseña, generá un link para que ponga otra.
+                </p>
+                <button
+                  type="submit"
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Generar link nuevo
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
       </div>
 
       <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3">

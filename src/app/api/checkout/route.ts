@@ -1,17 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createOrderPreference, isMercadoPagoEnabled } from "@/lib/mercadopago";
+import { getReferral } from "@/lib/referral";
+import { getSiteSettings } from "@/lib/settings";
+import { commissionFor, levelPercent } from "@/lib/levels";
+import { toWhatsappNumber } from "@/lib/phone";
 
 type CheckoutItem = { productId: string; variantId: string | null; quantity: number };
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
 
-  const notes = typeof body?.notes === "string" ? body.notes.trim() : "";
-  const resellerCode =
-    typeof body?.resellerCode === "string" && body.resellerCode.trim()
-      ? body.resellerCode.trim().toUpperCase()
-      : null;
+  const text = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 300) : "");
+  const notes = text(body?.notes);
+  const customer = {
+    name: text(body?.customer?.name),
+    phone: text(body?.customer?.phone),
+    address: text(body?.customer?.address),
+    city: text(body?.customer?.city),
+    province: text(body?.customer?.province),
+    postalCode: text(body?.customer?.postalCode),
+  };
   const paymentMethod = body?.paymentMethod === "MERCADOPAGO" ? "MERCADOPAGO" : "WHATSAPP";
   const items: CheckoutItem[] = Array.isArray(body?.items)
     ? body.items
@@ -26,9 +35,24 @@ export async function POST(req: NextRequest) {
   if (items.length === 0) {
     return NextResponse.json({ error: "El carrito está vacío." }, { status: 400 });
   }
-  if (!resellerCode) {
+  if (Object.values(customer).some((value) => !value)) {
+    return NextResponse.json({ error: "Completá todos tus datos de envío." }, { status: 400 });
+  }
+  if (!toWhatsappNumber(customer.phone)) {
     return NextResponse.json(
-      { error: "Ingresá el código de tu revendedora para poder finalizar la compra." },
+      { error: "Revisá tu WhatsApp: escribilo con la característica. Ej: 2281 444444." },
+      { status: 400 }
+    );
+  }
+
+  // Quién vendió sale siempre del link con el que entró, nunca de lo que mande el formulario.
+  const [reseller, settings] = await Promise.all([getReferral(), getSiteSettings()]);
+  if (settings.prelaunchMode) {
+    return NextResponse.json({ error: "La tienda todavía no está abierta." }, { status: 400 });
+  }
+  if (!reseller) {
+    return NextResponse.json(
+      { error: "Para comprar, volvé a entrar con el link que te pasó tu revendedora." },
       { status: 400 }
     );
   }
@@ -81,30 +105,27 @@ export async function POST(req: NextRequest) {
         };
       });
 
-      const reseller = await tx.reseller.findFirst({ where: { code: resellerCode, active: true } });
-      if (!reseller) {
-        throw new Error("El código de revendedora ingresado no es válido.");
-      }
-
-      const discountAmount = reseller.discountActive
-        ? Math.round(subtotal * (reseller.discountPercent / 100))
-        : 0;
-      const total = subtotal - discountAmount;
+      const total = subtotal;
+      // Queda fijada en la venta: si después cambia de nivel, no se recalcula.
+      const commissionPercent = levelPercent(settings, reseller.level);
 
       const createdOrder = await tx.order.create({
         data: {
-          customerName: reseller.name,
-          customerPhone: reseller.phone || "",
-          customerAddress: reseller.city || "",
+          customerName: customer.name,
+          customerPhone: customer.phone,
+          customerAddress: `${customer.address}, ${customer.city}, ${customer.province} (CP ${customer.postalCode})`,
           notes: notes || null,
           subtotal,
-          discountAmount,
+          discountAmount: 0,
           total,
-          resellerId: reseller?.id ?? null,
+          resellerId: reseller.id,
+          viaLink: true,
+          commissionLevel: reseller.level,
+          commissionPercent,
+          commissionAmount: commissionFor(total, commissionPercent),
           paymentMethod,
           items: { create: orderItemsData },
         },
-        include: { items: true, reseller: true },
       });
 
       for (const item of orderItemsData) {

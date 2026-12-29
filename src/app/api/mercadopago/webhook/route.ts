@@ -12,7 +12,9 @@ export async function POST(req: NextRequest) {
     dataId,
   });
 
-  if (!valid) {
+  // Sin clave de webhook configurada se procesa igual: el estado del pago no sale de este
+  // aviso, se consulta directamente a Mercado Pago más abajo.
+  if (process.env.MERCADOPAGO_WEBHOOK_SECRET && !valid) {
     return NextResponse.json({ error: "Firma inválida." }, { status: 401 });
   }
 

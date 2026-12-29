@@ -1,16 +1,32 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { CopyLink } from "@/components/CopyLink";
 import { getCurrentReseller } from "@/lib/resellerSession";
-import { formatPrice, formatDate, ORDER_STATUS_LABELS, OrderStatus } from "@/lib/format";
+import { isCollectable, summarizeCommissions } from "@/lib/commissions";
 import {
-  buildRewardProgress,
-  argentinaWeekKey,
-  argentinaWeekRangeFromKey,
-  monthKey,
-} from "@/lib/reports";
+  formatPrice,
+  formatDate,
+  formatVariantLabel,
+  LINK_SALE_STATUS_LABELS,
+  OrderStatus,
+} from "@/lib/format";
+import { formatPercent, LEVEL_LABELS, levelPercent, parseLevel } from "@/lib/levels";
+import { buildRewardProgress, argentinaWeekKey, argentinaWeekRangeFromKey } from "@/lib/reports";
+import { ensureResellerLinks } from "@/lib/resellerLinks";
+import { getSiteSettings } from "@/lib/settings";
+import { getSiteUrl, storeLink } from "@/lib/siteUrl";
 import { logoutReseller } from "../actions";
 
 export const dynamic = "force-dynamic";
+
+const STATUS_STYLES: Record<string, string> = {
+  PENDIENTE: "bg-yellow-100 text-yellow-800",
+  CONFIRMADO: "bg-blue-100 text-blue-800",
+  ENVIADO: "bg-purple-100 text-purple-800",
+  ENTREGADO: "bg-green-100 text-green-800",
+  CANCELADO: "bg-gray-100 text-gray-700",
+};
 
 function formatWeekLabel(key: string): string {
   const { start } = argentinaWeekRangeFromKey(key);
@@ -19,95 +35,134 @@ function formatWeekLabel(key: string): string {
   return `Semana del ${fmt(start)} al ${fmt(end)}`;
 }
 
-export default async function RevendedoraPanelPage() {
+export default async function RevendedoraPanelPage({
+  searchParams,
+}: {
+  searchParams: { guardado?: string };
+}) {
+  await ensureResellerLinks();
   const reseller = await getCurrentReseller();
   if (!reseller) redirect("/revendedora/login");
+  if (!reseller.dni) redirect("/revendedora/datos");
 
   const currentWeekKey = argentinaWeekKey(new Date());
 
-  const [orders, schedules] = await Promise.all([
+  const [orders, schedules, payouts, settings] = await Promise.all([
     prisma.order.findMany({
       where: { resellerId: reseller.id },
+      include: { items: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.rewardSchedule.findMany({
       where: { weekKey: currentWeekKey, rewardTier: { active: true } },
       include: { rewardTier: true },
     }),
+    prisma.commissionPayout.findMany({
+      where: { resellerId: reseller.id },
+      include: { _count: { select: { orders: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    getSiteSettings(),
   ]);
 
-  const activeOrders = orders.filter((o) => o.status !== "CANCELADO");
-  const totalCompras = activeOrders.reduce((sum, o) => sum + o.total, 0);
+  const sales = orders.filter((o) => o.viaLink);
+  const oldPurchases = orders.filter((o) => !o.viaLink);
+  const { earned, toCollect, unconfirmed } = summarizeCommissions(sales);
+  const collected = payouts.reduce((sum, p) => sum + p.amount, 0);
+
+  const percent = levelPercent(settings, reseller.level);
+  const shopUrl = storeLink(getSiteUrl(), reseller.storeSlug);
 
   const { start: weekStart, end: weekEnd } = argentinaWeekRangeFromKey(currentWeekKey);
-  const currentWeekOrders = activeOrders.filter((o) => o.createdAt >= weekStart && o.createdAt < weekEnd);
-  const currentWeekTotal = currentWeekOrders.reduce((sum, o) => sum + o.total, 0);
+  const currentWeekTotal = orders
+    .filter((o) => o.status !== "CANCELADO" && o.createdAt >= weekStart && o.createdAt < weekEnd)
+    .reduce((sum, o) => sum + o.total, 0);
   const rewardProgress = buildRewardProgress(
     currentWeekTotal,
     schedules.map((s) => s.rewardTier)
   );
 
-  const weeklyMap = new Map<string, number>();
-  for (const o of activeOrders) {
-    const key = argentinaWeekKey(o.createdAt);
-    weeklyMap.set(key, (weeklyMap.get(key) ?? 0) + o.total);
-  }
-  const weeklyRows = Array.from(weeklyMap.entries())
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .slice(0, 8);
-
-  const monthlyMap = new Map<string, number>();
-  for (const o of activeOrders) {
-    const key = monthKey(o.createdAt);
-    monthlyMap.set(key, (monthlyMap.get(key) ?? 0) + o.total);
-  }
-  const monthlyRows = Array.from(monthlyMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-
   return (
-    <div className="mx-auto max-w-3xl py-8">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto max-w-3xl py-4">
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Hola, {reseller.name}</h1>
-          <p className="text-sm text-gray-500">
-            Tu código: <span className="font-mono font-semibold text-brand-700">{reseller.code}</span>
+          <h1 className="text-2xl font-bold text-gray-900">Hola, {reseller.name.split(" ")[0]}</h1>
+          <p className="text-gray-600">
+            Nivel <strong className="text-gray-900">{LEVEL_LABELS[parseLevel(reseller.level)]}</strong>
+            {percent !== null && ` · ${formatPercent(percent)} de comisión`}
           </p>
         </div>
         <form action={logoutReseller}>
-          <button type="submit" className="text-sm text-red-500 hover:underline">
-            Cerrar sesión
+          <button type="submit" className="py-1 text-sm text-gray-700 hover:underline">
+            Salir
           </button>
         </form>
       </div>
 
-      {!reseller.active && (
-        <p className="mb-6 rounded-lg bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
-          Tu cuenta está pendiente de aprobación. En cuanto el negocio la active, tu código va a
-          empezar a funcionar en el checkout.
-        </p>
-      )}
-      {reseller.active && !reseller.discountActive && (
-        <p className="mb-6 rounded-lg bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
-          Tu descuento para comprar a precio mayorista está deshabilitado temporalmente por el
-          administrador. Tu código sigue funcionando, solo que sin descuento por ahora.
+      {searchParams.guardado && (
+        <p role="status" className="mb-6 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900">
+          Tus datos quedaron guardados.
         </p>
       )}
 
-      <div className="mb-8 grid grid-cols-2 gap-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
-          <p className="text-xs uppercase tracking-wide text-gray-500">Compras realizadas</p>
-          <p className="mt-1 text-xl font-bold text-gray-900">{activeOrders.length}</p>
+      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="font-bold text-gray-900">El link de tu tienda</h2>
+        {!reseller.active || !shopUrl ? (
+          <p className="mt-1 text-sm text-gray-700">
+            Tu cuenta está pendiente de aprobación. Cuando la activemos, acá vas a tener tu link.
+          </p>
+        ) : (
+          <>
+            <p className="mb-3 mt-1 text-sm text-gray-600">
+              {settings.prelaunchMode
+                ? "Este va a ser tu link. La tienda todavía no abrió: te avisamos cuándo empezar a compartirlo."
+                : "Compartilo con tus clientas: todo lo que compren desde ahí queda a tu nombre."}
+            </p>
+            <CopyLink
+              url={shopUrl}
+              label="Copiar mi link"
+              shareText={
+                settings.prelaunchMode ? undefined : `¡Hola! Mirá el catálogo de ${settings.storeName} y comprá desde mi tienda:`
+              }
+            />
+          </>
+        )}
+        <Link
+          href="/revendedora/catalogo"
+          className="mt-3 block rounded-lg border border-gray-300 px-4 py-2.5 text-center text-sm font-semibold text-gray-800 hover:bg-gray-50"
+        >
+          Ver cuánto gano con cada artículo
+        </Link>
+      </section>
+
+      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-3 font-bold text-gray-900">Tus comisiones</h2>
+        <p className="text-sm text-gray-600">A cobrar</p>
+        <p className="text-3xl font-bold text-green-800">{formatPrice(toCollect)}</p>
+        <dl className="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 text-sm">
+          <Amount label="En ventas sin confirmar la entrega" value={unconfirmed} />
+          <Amount label="Ganadas en total" value={earned} />
+          <Amount label="Ya cobradas" value={collected} />
+        </dl>
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-gray-50 p-3 text-sm">
+          <div className="min-w-0">
+            <p className="text-gray-600">Las depositamos en</p>
+            <p className="break-all font-semibold text-gray-900">
+              {reseller.payoutAccount ?? "Falta cargar tu CBU o alias"}
+            </p>
+            {reseller.payoutHolder && <p className="text-gray-600">{reseller.payoutHolder}</p>}
+          </div>
+          <Link href="/revendedora/datos" className="flex-shrink-0 py-2 font-semibold text-gray-900 underline">
+            {reseller.payoutAccount ? "Cambiar" : "Cargar"}
+          </Link>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4">
-          <p className="text-xs uppercase tracking-wide text-gray-500">Monto comprado</p>
-          <p className="mt-1 text-xl font-bold text-gray-900">{formatPrice(totalCompras)}</p>
-        </div>
-      </div>
+      </section>
 
       {rewardProgress.length > 0 && (
         <div className="mb-8 rounded-xl border border-gray-200 bg-white p-5">
           <h2 className="mb-1 font-bold text-gray-900">Premios de esta semana</h2>
           <p className="mb-3 text-xs text-gray-500">
-            {formatWeekLabel(currentWeekKey)} · llevás comprado {formatPrice(currentWeekTotal)}
+            {formatWeekLabel(currentWeekKey)} · llevás vendido {formatPrice(currentWeekTotal)}
           </p>
           <ul className="flex flex-col gap-4">
             {rewardProgress.map((tier) => (
@@ -137,67 +192,115 @@ export default async function RevendedoraPanelPage() {
         </div>
       )}
 
-      <div className="mb-8 grid gap-6 sm:grid-cols-2">
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
-          <h2 className="mb-3 font-bold text-gray-900">Tus compras por semana</h2>
-          {weeklyRows.length === 0 ? (
-            <p className="text-sm text-gray-500">Todavía no tenés compras.</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-gray-100 text-sm">
-              {weeklyRows.map(([key, total]) => (
-                <li key={key} className="flex items-center justify-between py-2">
-                  <span className="text-gray-700">{formatWeekLabel(key)}</span>
-                  <span className="font-semibold text-gray-900">{formatPrice(total)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
-          <h2 className="mb-3 font-bold text-gray-900">Tus compras por mes</h2>
-          {monthlyRows.length === 0 ? (
-            <p className="text-sm text-gray-500">Todavía no tenés compras.</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-gray-100 text-sm">
-              {monthlyRows.map(([key, total]) => (
-                <li key={key} className="flex items-center justify-between py-2">
-                  <span className="text-gray-700">{key}</span>
-                  <span className="font-semibold text-gray-900">{formatPrice(total)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="mb-3 font-bold text-gray-900">Tus compras</h2>
-        {orders.length === 0 ? (
-          <p className="text-sm text-gray-500">
-            Todavía no compraste nada. Usá tu código <strong>{reseller.code}</strong> en el checkout
-            cuando quieras comprar a precio mayorista para revender.
+      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-1 font-bold text-gray-900">Tus ventas</h2>
+        {sales.length === 0 ? (
+          <p className="text-sm text-gray-600">
+            Cuando una clienta compre con tu link, la venta aparece acá.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-gray-100 text-sm">
-            {orders.map((o) => (
-              <li key={o.id} className="flex items-center justify-between py-3">
-                <div>
-                  <p className="font-medium text-gray-900">
-                    Pedido #{o.id.slice(-6).toUpperCase()}
-                  </p>
-                  <p className="text-gray-500">{formatDate(o.createdAt)}</p>
+          <ul className="divide-y divide-gray-100 text-sm">
+            {sales.map((o, i) => (
+              // Sin el id completo del pedido: con él se podría confirmar la entrega por la clienta.
+              <li key={i} className="py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-gray-900">{o.customerName}</p>
+                    <p className="text-gray-600">
+                      Pedido #{o.id.slice(-6).toUpperCase()} · {formatDate(o.createdAt)}
+                    </p>
+                  </div>
+                  <span
+                    className={`flex-shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[o.status] ?? ""}`}
+                  >
+                    {LINK_SALE_STATUS_LABELS[o.status as OrderStatus] ?? o.status}
+                  </span>
                 </div>
-                <div className="text-right">
-                  <p className="font-semibold">{formatPrice(o.total)}</p>
-                  <p className="text-xs text-gray-500">
-                    {ORDER_STATUS_LABELS[o.status as OrderStatus] ?? o.status}
-                  </p>
+                <p className="mt-2 text-gray-700">
+                  {o.items
+                    .map((item) => {
+                      const variant = formatVariantLabel(item.variantColor, item.variantSize);
+                      return `${item.quantity}x ${item.productName}${variant ? ` (${variant})` : ""}`;
+                    })
+                    .join(", ")}
+                </p>
+                <p className="mt-1 text-gray-600">{o.customerPhone}</p>
+                <p className="text-gray-600">{o.customerAddress}</p>
+                <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1">
+                  <span className="text-gray-700">Total {formatPrice(o.total)}</span>
+                  {o.status !== "CANCELADO" && (
+                    <span className="font-semibold text-gray-900">
+                      Tu comisión {o.commissionAmount === null ? "a definir" : formatPrice(o.commissionAmount)}
+                      <span className="font-normal text-gray-600">
+                        {o.payoutId
+                          ? " · cobrada"
+                          : isCollectable(o)
+                            ? " · a cobrar"
+                            : o.status === "ENTREGADO"
+                              ? ""
+                              : " · sin confirmar"}
+                      </span>
+                    </span>
+                  )}
                 </div>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </section>
+
+      <section className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="mb-1 font-bold text-gray-900">Comisiones cobradas</h2>
+        {payouts.length === 0 ? (
+          <p className="text-sm text-gray-600">Todavía no hay pagos registrados.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 text-sm">
+            {payouts.map((p) => (
+              <li key={p.id} className="flex items-start justify-between gap-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-gray-900">{formatDate(p.createdAt)}</p>
+                  <p className="break-all text-gray-600">
+                    {p._count.orders} {p._count.orders === 1 ? "venta" : "ventas"}
+                    {p.account && ` · ${p.account}`}
+                  </p>
+                </div>
+                <p className="flex-shrink-0 font-semibold text-gray-900">{formatPrice(p.amount)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {oldPurchases.length > 0 && (
+        <details className="mb-6 rounded-xl border border-gray-200 bg-white p-5 text-sm">
+          <summary className="cursor-pointer font-bold text-gray-900">
+            Tus compras anteriores ({oldPurchases.length})
+          </summary>
+          <ul className="mt-2 divide-y divide-gray-100">
+            {oldPurchases.map((o) => (
+              <li key={o.id} className="flex justify-between py-2 text-gray-700">
+                <span>
+                  #{o.id.slice(-6).toUpperCase()} · {formatDate(o.createdAt)}
+                </span>
+                <span>{formatPrice(o.total)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <Link href="/revendedora/datos" className="block py-2 text-center text-sm text-gray-700 hover:underline">
+        Editar mis datos
+      </Link>
+    </div>
+  );
+}
+
+function Amount({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="text-gray-600">{label}</dt>
+      <dd className="font-semibold text-gray-900">{formatPrice(value)}</dd>
     </div>
   );
 }

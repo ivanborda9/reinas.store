@@ -42,8 +42,8 @@ export function PrelaunchLanding({
           ¡Ganá dinero extra desde tu casa!
         </h2>
         <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-brand-900/75 sm:max-w-xl sm:text-base">
-          Vas a poder comprar ropa a precio mayorista con tu propio código y revenderla al precio
-          que vos quieras. La diferencia es tu ganancia. Todavía estamos armando el catálogo:
+          Vas a tener el link de tu propia tienda para compartir con tus clientas. Ellas compran
+          online y vos ganás una comisión por cada venta. Todavía estamos armando el catálogo:
           dejanos tus datos y te avisamos apenas abrimos.
         </p>
 

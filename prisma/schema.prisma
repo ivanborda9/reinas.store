@@ -62,12 +62,41 @@ model Reseller {
   city            String?
   code            String   @unique
   passwordHash    String?
+  username        String?  @unique
+  /// Token de un solo uso del link con el que crea (o recupera) su acceso al panel.
+  accessToken     String?  @unique
+  /// Parte final de su link de tienda (/t/...). No es el código: el código da precio mayorista.
+  storeSlug       String?  @unique
+  /// BRONCE | PLATA | ORO | PLATINO. Define el % de comisión.
+  level           String   @default("BRONCE")
+  dni             String?
+  birthDate       String?
+  address         String?
+  province        String?
+  postalCode      String?
+  /// CBU, CVU o alias donde se le depositan las comisiones.
+  payoutAccount   String?
+  payoutHolder    String?
   discountPercent Float    @default(10)
   active          Boolean  @default(true)
   discountActive  Boolean  @default(true)
   /// Última vez que se le abrió un WhatsApp desde el panel de mensajes.
   lastMessageAt   DateTime?
   createdAt       DateTime @default(now())
+
+  orders  Order[]
+  payouts CommissionPayout[]
+}
+
+/// Pago de comisiones a una revendedora. Agrupa las ventas que se le pagaron juntas.
+model CommissionPayout {
+  id         String   @id @default(cuid())
+  resellerId String
+  reseller   Reseller @relation(fields: [resellerId], references: [id], onDelete: Restrict)
+  amount     Float
+  /// Cuenta a la que se pagó, tal como estaba cargada en ese momento.
+  account    String?
+  createdAt  DateTime @default(now())
 
   orders Order[]
 }
@@ -86,10 +115,14 @@ model SiteSettings {
   primaryColor        String   @default("#db2777")
   prelaunchMode       Boolean  @default(true)
   bannerTitle         String   @default("Moda para vos y para revender")
-  bannerSubtitle      String   @default("Elegí tus prendas favoritas. ¿Sos revendedora? Ingresá tu código en el checkout y obtené tu descuento.")
+  bannerSubtitle      String   @default("Elegí tus prendas favoritas y recibilas en tu casa.")
   bannerImageUrl      String?
   whatsappNumber      String   @default("")
   targetMarginPercent Float?
+  commissionBronce    Float?
+  commissionPlata     Float?
+  commissionOro       Float?
+  commissionPlatino   Float?
   transferAlias       String   @default("REINASXL.NARANJA")
   transferHolderName  String   @default("Nahir Borda")
   transferPhone       String   @default("2302-667574")
@@ -147,6 +180,18 @@ model Order {
   paymentStatus    String   @default("PENDIENTE") // PENDIENTE | APROBADO | RECHAZADO
   mpPreferenceId   String?
   mpPaymentId      String?
+
+  /// true: la compró una clienta desde el link de la revendedora (genera comisión).
+  /// false: compra mayorista con código o venta de mostrador.
+  viaLink           Boolean   @default(false)
+  commissionLevel   String?
+  commissionPercent Float?
+  commissionAmount  Float?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  deliveredBy       String? // CLIENTA | TIENDA
+  payoutId          String?
+  payout            CommissionPayout? @relation(fields: [payoutId], references: [id], onDelete: Restrict)
 
   items OrderItem[]
 }

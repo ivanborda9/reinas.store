@@ -642,6 +642,17 @@ async function main() {
     data: { primaryColor: "#9D174D" },
   });
 
+  // La compra con código mayorista ya no existe: cambia el subtítulo original
+  // del banner, solo si nadie lo editó desde /admin/configuracion.
+  await prisma.siteSettings.updateMany({
+    where: {
+      id: "singleton",
+      bannerSubtitle:
+        "Elegí tus prendas favoritas. ¿Sos revendedora? Ingresá tu código en el checkout y obtené tu descuento.",
+    },
+    data: { bannerSubtitle: "Elegí tus prendas favoritas y recibilas en tu casa." },
+  });
+
   if (yaInicializada) {
     console.log(
       "La base ya estaba inicializada: se omite la carga de catálogo, categorías y revendedoras de ejemplo para no pisar los cambios hechos desde el admin."

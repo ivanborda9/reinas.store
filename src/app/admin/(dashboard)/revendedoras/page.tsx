@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 import { buildCostMap, buildResellerStats } from "@/lib/reports";
 import { assignResellerNumbers, formatResellerNumber } from "@/lib/resellerNumber";
-import { toggleResellerActive, toggleResellerDiscountActive, deleteReseller } from "./actions";
+import { toggleResellerActive, deleteReseller } from "./actions";
+import { LEVEL_LABELS, parseLevel } from "@/lib/levels";
 import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
 
 export const dynamic = "force-dynamic";
@@ -97,6 +98,7 @@ export default async function AdminResellersPage({
               <th className="px-4 py-3">WhatsApp</th>
               <th className="px-4 py-3">Localidad</th>
               <th className="px-4 py-3">Código</th>
+              <th className="px-4 py-3">Nivel</th>
               <th className="px-4 py-3">Ventas</th>
               <th className="px-4 py-3">Ventas totales</th>
               <th className="px-4 py-3">Ganancia generada</th>
@@ -118,6 +120,7 @@ export default async function AdminResellersPage({
                 <td className="px-4 py-3 text-gray-600">{r.phone || "—"}</td>
                 <td className="px-4 py-3 text-gray-600">{r.city || "—"}</td>
                 <td className="px-4 py-3 font-mono text-brand-700">{r.code}</td>
+                <td className="px-4 py-3">{LEVEL_LABELS[parseLevel(r.level)]}</td>
                 <td className="px-4 py-3">{stats.salesCount}</td>
                 <td className="px-4 py-3">{formatPrice(stats.totalSales)}</td>
                 <td className="px-4 py-3 font-semibold text-gray-700">
@@ -140,11 +143,6 @@ export default async function AdminResellersPage({
                     <form action={toggleResellerActive.bind(null, r.id, !r.active)}>
                       <button type="submit" className="text-gray-600 hover:underline">
                         {r.active ? "Desactivar" : "Activar"}
-                      </button>
-                    </form>
-                    <form action={toggleResellerDiscountActive.bind(null, r.id, !r.discountActive)}>
-                      <button type="submit" className="text-gray-600 hover:underline">
-                        {r.discountActive ? "Deshabilitar descuento" : "Habilitar descuento"}
                       </button>
                     </form>
                     <form action={deleteReseller.bind(null, r.id)}>

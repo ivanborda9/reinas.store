@@ -31,12 +31,22 @@ export function formatVariantLabel(
   return parts.length > 0 ? parts.join(" / ") : null;
 }
 
-export const ORDER_STATUSES = ["PENDIENTE", "CONFIRMADO", "ENVIADO", "CANCELADO"] as const;
+export const ORDER_STATUSES = ["PENDIENTE", "CONFIRMADO", "ENVIADO", "ENTREGADO", "CANCELADO"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDIENTE: "Pendiente",
   CONFIRMADO: "Confirmado",
   ENVIADO: "Enviado",
+  ENTREGADO: "Entregado",
   CANCELADO: "Cancelado",
+};
+
+/** Estados de una venta hecha por link, como los ven la clienta y la revendedora. */
+export const LINK_SALE_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDIENTE: "Esperando el pago",
+  CONFIRMADO: "Por despachar",
+  ENVIADO: "En camino",
+  ENTREGADO: "Entrega confirmada",
+  CANCELADO: "Cancelada",
 };

@@ -12,6 +12,8 @@ export async function updateOrderStatus(id: string, formData: FormData) {
   await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id }, include: { items: true } });
     if (!order || order.status === status) return;
+    // Si la comisión ya se pagó, la venta queda cerrada.
+    if (order.payoutId) return;
 
     // Cancelar libera el stock reservado; reactivar un pedido cancelado lo vuelve a reservar.
     // Si la variante ya no existe (se borró desde el admin), no hay nada que ajustar.
@@ -43,7 +45,16 @@ export async function updateOrderStatus(id: string, formData: FormData) {
       }
     }
 
-    await tx.order.update({ where: { id }, data: { status } });
+    const delivered = status === "ENTREGADO";
+    await tx.order.update({
+      where: { id },
+      data: {
+        status,
+        deliveredAt: delivered ? new Date() : null,
+        deliveredBy: delivered ? "TIENDA" : null,
+        ...(status === "ENVIADO" ? { shippedAt: new Date() } : {}),
+      },
+    });
   });
 
   revalidatePath("/admin/pedidos");

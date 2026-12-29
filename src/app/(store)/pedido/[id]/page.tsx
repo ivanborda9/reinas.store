@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { formatPrice, formatVariantLabel } from "@/lib/format";
+import { formatPrice, formatVariantLabel, LINK_SALE_STATUS_LABELS, OrderStatus } from "@/lib/format";
 import { buildWhatsappOrderLink } from "@/lib/whatsapp";
 import { getSiteSettings } from "@/lib/settings";
 import { getMercadoPagoPayment, mapMercadoPagoStatus } from "@/lib/mercadopago";
+import { confirmDelivery } from "./actions";
+import { ConfirmSubmitButton } from "@/components/admin/ConfirmSubmitButton";
 import { RetryPaymentButton } from "@/components/RetryPaymentButton";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +57,8 @@ export default async function OrderConfirmationPage({
     customerName: order.customerName,
     items: order.items,
     total: order.total,
-    resellerCode: order.reseller?.code,
+    // A la clienta no se le muestra el código, solo compró con el link.
+    resellerCode: order.viaLink ? null : order.reseller?.code,
     whatsappNumber: settings.whatsappNumber,
   });
 
@@ -66,7 +69,9 @@ export default async function OrderConfirmationPage({
         RECHAZADO: { icon: "✕", color: "red", title: "El pago fue rechazado" },
         PENDIENTE: { icon: "…", color: "yellow", title: "Tu pago está siendo procesado" },
       }[order.paymentStatus] ?? { icon: "✓", color: "green", title: "¡Gracias por tu compra!" }
-    : { icon: "✓", color: "green", title: "¡Gracias por tu compra!" };
+    : order.status === "CANCELADO"
+      ? { icon: "✕", color: "red", title: "Pedido cancelado" }
+      : { icon: "✓", color: "green", title: "¡Gracias por tu compra!" };
 
   const colorClasses: Record<string, string> = {
     green: "bg-green-100 text-green-600",
@@ -90,7 +95,35 @@ export default async function OrderConfirmationPage({
             : `Pedido #${order.id.slice(-6).toUpperCase()} recibido.`}
       </p>
 
-      {!isMercadoPago && (
+      {order.viaLink && (
+        <div className="mt-6 rounded-xl border border-gray-200 bg-white p-5 text-left">
+          <p className="text-sm text-gray-600">Estado del pedido</p>
+          <p className="text-lg font-bold text-gray-900">
+            {LINK_SALE_STATUS_LABELS[order.status as OrderStatus] ?? order.status}
+          </p>
+          {order.status === "ENVIADO" && (
+            <form action={confirmDelivery.bind(null, order.id)} className="mt-3">
+              <ConfirmSubmitButton
+                confirmMessage="¿Confirmás que ya recibiste tu pedido?"
+                className="w-full rounded-lg bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800"
+              >
+                Ya recibí mi pedido
+              </ConfirmSubmitButton>
+              <p className="mt-2 text-sm text-gray-600">Tocá el botón recién cuando lo tengas en tus manos.</p>
+            </form>
+          )}
+          {order.status !== "ENTREGADO" && order.status !== "CANCELADO" && (
+            <p className="mt-2 text-sm text-gray-600">
+              Guardá el link de esta página: acá seguís tu pedido y confirmás cuando te llegue.
+            </p>
+          )}
+          {order.status === "ENTREGADO" && (
+            <p className="mt-1 text-sm text-gray-600">¡Gracias por confirmar! Que lo disfrutes.</p>
+          )}
+        </div>
+      )}
+
+      {!isMercadoPago && (!order.viaLink || order.status === "PENDIENTE") && (
         <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-5 text-left">
           <h2 className="mb-2 font-bold text-brand-900">Datos para transferir</h2>
           <p className="text-sm text-gray-700">

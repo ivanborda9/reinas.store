@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { generateUniqueResellerCode } from "@/lib/resellerCode";
+import { getCurrentReseller } from "@/lib/resellerSession";
+import { parseBankAccount } from "@/lib/bankAccount";
+import { toWhatsappNumber } from "@/lib/phone";
 import {
   RESELLER_SESSION_COOKIE_NAME,
   SESSION_COOKIE_MAX_AGE,
@@ -103,12 +106,16 @@ export async function registerReseller(formData: FormData) {
 }
 
 export async function loginReseller(formData: FormData) {
-  const email = String(formData.get("email") || "")
+  const identifier = String(formData.get("identifier") || "")
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") || "");
 
-  const reseller = await prisma.reseller.findUnique({ where: { email } });
+  const reseller = identifier
+    ? await prisma.reseller.findUnique({
+        where: identifier.includes("@") ? { email: identifier } : { username: identifier },
+      })
+    : null;
 
   if (!reseller || !reseller.passwordHash || !(await verifyPassword(password, reseller.passwordHash))) {
     redirect("/revendedora/login?error=1");
@@ -117,6 +124,105 @@ export async function loginReseller(formData: FormData) {
   const token = await createResellerSessionToken(reseller.id);
   setResellerCookie(token);
   redirect("/revendedora/panel");
+}
+
+/** Primer ingreso (o recuperación) desde el link personal: elige usuario y contraseña. */
+export async function activateAccess(accessToken: string, formData: FormData) {
+  const fail = (message: string): never =>
+    redirect(`/revendedora/activar/${accessToken}?error=${encodeURIComponent(message)}`);
+
+  const username = String(formData.get("username") || "")
+    .trim()
+    .toLowerCase();
+  const password = String(formData.get("password") || "");
+
+  if (!/^[a-z0-9._-]{4,20}$/.test(username)) {
+    fail("El usuario tiene que tener entre 4 y 20 letras o números, sin espacios ni acentos.");
+  }
+  if (password.length < 6) fail("La contraseña tiene que tener al menos 6 caracteres.");
+  if (password !== String(formData.get("passwordRepeat") || "")) {
+    fail("Las contraseñas no coinciden.");
+  }
+
+  const reseller = await prisma.reseller.findUnique({ where: { accessToken } });
+  if (!reseller) redirect("/revendedora/login?usado=1");
+
+  const taken = await prisma.reseller.findUnique({ where: { username } });
+  if (taken && taken.id !== reseller.id) fail("Ese usuario ya está en uso. Probá con otro.");
+
+  const passwordHash = await hashPassword(password);
+  let updated = 0;
+  let conflict = false;
+  try {
+    const result = await prisma.reseller.updateMany({
+      where: { id: reseller.id, accessToken },
+      data: {
+        username,
+        passwordHash,
+        accessToken: null,
+        // Mandarle el link es aprobarla. Si ya tenía acceso (recuperó la clave), no se toca.
+        ...(reseller.passwordHash ? {} : { active: true }),
+      },
+    });
+    updated = result.count;
+  } catch {
+    conflict = true;
+  }
+  if (conflict) fail("Ese usuario ya está en uso. Probá con otro.");
+  if (updated === 0) redirect("/revendedora/login?usado=1");
+
+  setResellerCookie(await createResellerSessionToken(reseller.id));
+  redirect("/revendedora/datos");
+}
+
+export async function saveMyData(formData: FormData) {
+  const reseller = await getCurrentReseller();
+  if (!reseller) redirect("/revendedora/login");
+
+  const fail = (message: string): never =>
+    redirect(`/revendedora/datos?error=${encodeURIComponent(message)}`);
+  const text = (key: string) => String(formData.get(key) || "").trim().slice(0, 150);
+
+  const name = text("name");
+  const dni = text("dni").replace(/\D/g, "");
+  const phone = text("phone");
+  const email = text("email").toLowerCase() || null;
+  const birthDate = text("birthDate") || null;
+  const address = text("address");
+  const city = text("city");
+  const province = text("province");
+  const postalCode = text("postalCode");
+  const accountRaw = text("payoutAccount");
+  const payoutHolder = text("payoutHolder") || null;
+
+  if (!name || !address || !city || !province || !postalCode) {
+    fail("Completá nombre, dirección, ciudad, provincia y código postal.");
+  }
+  if (!/^\d{7,8}$/.test(dni)) fail("Revisá el DNI: tienen que ser 7 u 8 números.");
+  if (!toWhatsappNumber(phone)) fail("Revisá el WhatsApp: escribilo con la característica.");
+
+  const payoutAccount = accountRaw ? parseBankAccount(accountRaw) : null;
+  if (accountRaw && !payoutAccount) {
+    fail("Revisá el CBU, CVU o alias: el CBU y el CVU tienen 22 números y el alias entre 6 y 20 caracteres.");
+  }
+  if (payoutAccount && !payoutHolder) fail("Escribí a nombre de quién está la cuenta.");
+
+  let conflict = false;
+  try {
+    await prisma.reseller.update({
+      where: { id: reseller.id },
+      data: {
+        name, dni, phone, email, birthDate, address, city, province, postalCode,
+        payoutAccount,
+        payoutHolder: payoutAccount ? payoutHolder : null,
+      },
+    });
+  } catch {
+    conflict = true;
+  }
+  if (conflict) fail("No se pudo guardar. Si cargaste un email, puede que ya esté en uso.");
+
+  redirect("/revendedora/panel?guardado=1");
 }
 
 export async function logoutReseller() {

@@ -4,34 +4,44 @@ import { loginReseller } from "../actions";
 export default function LoginRevendedoraPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; usado?: string };
 }) {
   return (
     <div className="mx-auto max-w-md py-10">
       <h1 className="mb-1 text-2xl font-bold text-gray-900">Ingresá a tu panel</h1>
-      <p className="mb-6 text-sm text-gray-500">Revisá tu historial de compras a precio mayorista.</p>
+      <p className="mb-6 text-sm text-gray-500">Mirá tus ventas, tus comisiones y tu link de tienda.</p>
 
       {searchParams.error && (
         <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-          Email o contraseña incorrectos.
+          Usuario o contraseña incorrectos.
+        </p>
+      )}
+      {searchParams.usado && (
+        <p className="mb-4 rounded-lg bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+          Ese link de acceso ya se usó o fue reemplazado. Si ya creaste tu usuario, ingresá acá. Si
+          no, pedinos un link nuevo.
         </p>
       )}
 
       <form action={loginReseller} className="flex flex-col gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Email</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="identifier">Usuario o email</label>
           <input
-            name="email"
-            type="email"
+            id="identifier"
+            name="identifier"
+            autoCapitalize="none"
+            autoComplete="username"
             required
             autoFocus
             className="w-full rounded-lg border border-gray-300 px-3 py-2"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Contraseña</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="password">Contraseña</label>
           <input
+            id="password"
             name="password"
+            autoComplete="current-password"
             type="password"
             required
             className="w-full rounded-lg border border-gray-300 px-3 py-2"
@@ -44,6 +54,10 @@ export default function LoginRevendedoraPage({
           Ingresar
         </button>
       </form>
+
+      <p className="mt-4 text-center text-sm text-gray-600">
+        ¿Olvidaste tu contraseña? Escribinos y te mandamos un link nuevo.
+      </p>
 
       <p className="mt-4 text-center text-sm text-gray-500">
         ¿Todavía no tenés cuenta?{" "}

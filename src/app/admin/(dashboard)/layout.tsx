@@ -8,6 +8,7 @@ const ownerLinks = [
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/categorias", label: "Categorías" },
   { href: "/admin/revendedoras", label: "Revendedoras" },
+  { href: "/admin/comisiones", label: "Comisiones" },
   { href: "/admin/premios", label: "Premios" },
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/banners", label: "Banners" },
