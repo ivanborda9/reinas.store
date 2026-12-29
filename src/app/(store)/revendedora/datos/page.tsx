@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ActionForm } from "@/components/ActionForm";
 import { getCurrentReseller } from "@/lib/resellerSession";
 import { saveMyData } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function MyDataPage({ searchParams }: { searchParams: { error?: string } }) {
+export default async function MyDataPage() {
   const reseller = await getCurrentReseller();
   if (!reseller) redirect("/revendedora/login");
 
@@ -39,13 +40,7 @@ export default async function MyDataPage({ searchParams }: { searchParams: { err
           : "Completalos para empezar a usar tu panel. Solo los ve la tienda."}
       </p>
 
-      {searchParams.error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {searchParams.error}
-        </p>
-      )}
-
-      <form action={saveMyData} className="flex flex-col gap-4">
+      <ActionForm action={saveMyData} className="flex flex-col gap-4">
         {field("name", "Nombre y apellido", reseller.name, { required: true, autoComplete: "name" })}
         {field("dni", "DNI", reseller.dni, { required: true, inputMode: "numeric", placeholder: "Sin puntos" })}
         {field("birthDate", "Fecha de nacimiento (opcional)", reseller.birthDate, { type: "date" })}
@@ -83,7 +78,7 @@ export default async function MyDataPage({ searchParams }: { searchParams: { err
             Volver a mi panel
           </Link>
         )}
-      </form>
+      </ActionForm>
     </div>
   );
 }

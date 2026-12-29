@@ -46,7 +46,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
           </form>
         </div>
       </aside>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 sm:hidden">
           <span className="font-bold text-brand-700">Panel admin</span>
           <form action={logoutAction}>

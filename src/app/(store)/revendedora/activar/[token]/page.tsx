@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { ActionForm } from "@/components/ActionForm";
 import { getSiteSettings } from "@/lib/settings";
 import { activateAccess } from "../../actions";
 
@@ -9,10 +10,8 @@ export const metadata = { robots: { index: false }, referrer: "no-referrer" as c
 
 export default async function ActivateAccessPage({
   params,
-  searchParams,
 }: {
   params: { token: string };
-  searchParams: { error?: string };
 }) {
   const [reseller, settings] = await Promise.all([
     prisma.reseller.findUnique({ where: { accessToken: params.token } }),
@@ -32,13 +31,7 @@ export default async function ActivateAccessPage({
           : `Creá tu usuario y contraseña para entrar a tu panel de ${settings.storeName}.`}
       </p>
 
-      {searchParams.error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {searchParams.error}
-        </p>
-      )}
-
-      <form action={activateAccess.bind(null, params.token)} className="flex flex-col gap-4">
+      <ActionForm action={activateAccess.bind(null, params.token)} className="flex flex-col gap-4">
         <div>
           <label className={labelClass} htmlFor="username">
             Usuario
@@ -91,7 +84,7 @@ export default async function ActivateAccessPage({
         >
           Entrar a mi panel
         </button>
-      </form>
+      </ActionForm>
     </div>
   );
 }

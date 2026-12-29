@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { generateUniqueResellerCode } from "@/lib/resellerCode";
 import { getCurrentReseller } from "@/lib/resellerSession";
+import type { ActionResult } from "@/components/ActionForm";
 import { parseBankAccount } from "@/lib/bankAccount";
 import { toWhatsappNumber } from "@/lib/phone";
 import {
@@ -127,9 +128,12 @@ export async function loginReseller(formData: FormData) {
 }
 
 /** Primer ingreso (o recuperación) desde el link personal: elige usuario y contraseña. */
-export async function activateAccess(accessToken: string, formData: FormData) {
-  const fail = (message: string): never =>
-    redirect(`/revendedora/activar/${accessToken}?error=${encodeURIComponent(message)}`);
+export async function activateAccess(
+  accessToken: string,
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const fail = (error: string): ActionResult => ({ error });
 
   const username = String(formData.get("username") || "")
     .trim()
@@ -137,18 +141,18 @@ export async function activateAccess(accessToken: string, formData: FormData) {
   const password = String(formData.get("password") || "");
 
   if (!/^[a-z0-9._-]{4,20}$/.test(username)) {
-    fail("El usuario tiene que tener entre 4 y 20 letras o números, sin espacios ni acentos.");
+    return fail("El usuario tiene que tener entre 4 y 20 letras o números, sin espacios ni acentos.");
   }
-  if (password.length < 6) fail("La contraseña tiene que tener al menos 6 caracteres.");
+  if (password.length < 6) return fail("La contraseña tiene que tener al menos 6 caracteres.");
   if (password !== String(formData.get("passwordRepeat") || "")) {
-    fail("Las contraseñas no coinciden.");
+    return fail("Las contraseñas no coinciden.");
   }
 
   const reseller = await prisma.reseller.findUnique({ where: { accessToken } });
   if (!reseller) redirect("/revendedora/login?usado=1");
 
   const taken = await prisma.reseller.findUnique({ where: { username } });
-  if (taken && taken.id !== reseller.id) fail("Ese usuario ya está en uso. Probá con otro.");
+  if (taken && taken.id !== reseller.id) return fail("Ese usuario ya está en uso. Probá con otro.");
 
   const passwordHash = await hashPassword(password);
   let updated = 0;
@@ -168,19 +172,18 @@ export async function activateAccess(accessToken: string, formData: FormData) {
   } catch {
     conflict = true;
   }
-  if (conflict) fail("Ese usuario ya está en uso. Probá con otro.");
+  if (conflict) return fail("Ese usuario ya está en uso. Probá con otro.");
   if (updated === 0) redirect("/revendedora/login?usado=1");
 
   setResellerCookie(await createResellerSessionToken(reseller.id));
   redirect("/revendedora/datos");
 }
 
-export async function saveMyData(formData: FormData) {
+export async function saveMyData(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const reseller = await getCurrentReseller();
   if (!reseller) redirect("/revendedora/login");
 
-  const fail = (message: string): never =>
-    redirect(`/revendedora/datos?error=${encodeURIComponent(message)}`);
+  const fail = (error: string): ActionResult => ({ error });
   const text = (key: string) => String(formData.get(key) || "").trim().slice(0, 150);
 
   const name = text("name");
@@ -196,16 +199,16 @@ export async function saveMyData(formData: FormData) {
   const payoutHolder = text("payoutHolder") || null;
 
   if (!name || !address || !city || !province || !postalCode) {
-    fail("Completá nombre, dirección, ciudad, provincia y código postal.");
+    return fail("Completá nombre, dirección, ciudad, provincia y código postal.");
   }
-  if (!/^\d{7,8}$/.test(dni)) fail("Revisá el DNI: tienen que ser 7 u 8 números.");
-  if (!toWhatsappNumber(phone)) fail("Revisá el WhatsApp: escribilo con la característica.");
+  if (!/^\d{7,8}$/.test(dni)) return fail("Revisá el DNI: tienen que ser 7 u 8 números.");
+  if (!toWhatsappNumber(phone)) return fail("Revisá el WhatsApp: escribilo con la característica.");
 
   const payoutAccount = accountRaw ? parseBankAccount(accountRaw) : null;
   if (accountRaw && !payoutAccount) {
-    fail("Revisá el CBU, CVU o alias: el CBU y el CVU tienen 22 números y el alias entre 6 y 20 caracteres.");
+    return fail("Revisá el CBU, CVU o alias: el CBU y el CVU tienen 22 números y el alias entre 6 y 20 caracteres.");
   }
-  if (payoutAccount && !payoutHolder) fail("Escribí a nombre de quién está la cuenta.");
+  if (payoutAccount && !payoutHolder) return fail("Escribí a nombre de quién está la cuenta.");
 
   let conflict = false;
   try {
@@ -220,7 +223,7 @@ export async function saveMyData(formData: FormData) {
   } catch {
     conflict = true;
   }
-  if (conflict) fail("No se pudo guardar. Si cargaste un email, puede que ya esté en uso.");
+  if (conflict) return fail("No se pudo guardar. Si cargaste un email, puede que ya esté en uso.");
 
   redirect("/revendedora/panel?guardado=1");
 }
